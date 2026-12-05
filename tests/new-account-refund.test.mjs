@@ -175,7 +175,7 @@ after(() => app?.stop());
 describe("picking a plan", () => {
 	test("Checkout charges the plan's first month and starts it: no trial, and nothing waits for a first issue", async () => {
 		const user = await signIn("checkout-now@example.com");
-		assert.equal(await as(user, () => catchRedirect(m.billingActions.choosePlan(form({ plan: "growth", interval: "month" })))), "https://checkout.stripe.com/c/pay/cs_1");
+		assert.equal(await as(user, () => catchRedirect(m.billingActions.choosePlan(form({ plan: "pro", interval: "month" })))), "https://checkout.stripe.com/c/pay/cs_1");
 		const [session] = requestsTo("POST", "/v1/checkout/sessions");
 		const fields = Object.fromEntries(session.body);
 		assert.equal(fields["subscription_data[metadata][accountId]"], String(user.accountId));

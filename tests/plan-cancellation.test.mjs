@@ -34,7 +34,7 @@ function subscriptionOf(user, { status = "active", lookupKey = "ostro_starter_mo
 				{
 					id: `si_${user.accountId}`,
 					object: "subscription_item",
-					price: { id: `price_${lookupKey}`, object: "price", lookup_key: lookupKey, currency: "usd", recurring: { interval: lookupKey.endsWith("yearly") ? "year" : "month" } },
+					price: { id: `price_${lookupKey}`, object: "price", lookup_key: lookupKey, currency: "eur", recurring: { interval: lookupKey.endsWith("yearly") ? "year" : "month" } },
 					current_period_start: end - 30 * 86_400,
 					current_period_end: end,
 				},
@@ -154,7 +154,7 @@ after(() => app?.stop());
 
 describe("canceling a plan", () => {
 	test("Cancel plan ends it at the period's end with the reason in Stripe, and only its owner hears of it", async () => {
-		const user = await customer("cancel-reason@example.com", { plan: "growth" });
+		const user = await customer("cancel-reason@example.com", { plan: "pro" });
 		const since = { emails: platformEmails.length, telegram: telegramMessages.length };
 		const answer = form({ reason: "too_expensive", comment: "Too much for my list" });
 		assert.equal(await as(user, () => catchRedirect(m.billing.cancelPlan(answer))), "/billing/cancel");
@@ -216,7 +216,7 @@ describe("canceling a plan", () => {
 	});
 
 	test("a blocked account is offered only what it can do: canceling, and keeping its plan once it's unblocked", async () => {
-		const user = await customer("cancel-blocked@example.com", { plan: "growth" });
+		const user = await customer("cancel-blocked@example.com", { plan: "pro" });
 		await m.Account.updateOne({ _id: user.accountId }, { $set: { status: "paused", pauseReason: "Spam trap" } });
 		const { offers } = await m.cancellation.getCancelPreview(await account(user));
 		assert.deepEqual(offers, { smallerPlan: null, yearly: null, canRemind: false }, "change_plan and remind_before_renewal would refuse it");
@@ -273,7 +273,7 @@ describe("canceling a plan", () => {
 		assert.equal(await as(pending, () => catchRedirect(m.cancelPage({ searchParams: Promise.resolve({}) }))), "/billing");
 
 		const free = await signIn("cancel-free@example.com");
-		await m.Account.updateOne({ _id: free.accountId }, { $set: { comp: { plan: "growth", grantedAt: new Date(), by: "admin@example.com" } } });
+		await m.Account.updateOne({ _id: free.accountId }, { $set: { comp: { plan: "pro", grantedAt: new Date(), by: "admin@example.com" } } });
 		assert.equal(await as(free, () => catchRedirect(m.billing.cancelPlan(form({})))), "/billing");
 		assert.equal(fake.calls.some(({ method, path }) => method === "POST" && path.startsWith("/v1/subscriptions/")), false, "Stripe untouched");
 	});
@@ -300,7 +300,7 @@ describe("the billing page", () => {
 
 describe("the cancel page", () => {
 	test("says what stops on the plan's last day with the account's numbers, and offers a smaller plan its list fits", async () => {
-		const user = await customer("cancel-numbers@example.com", { plan: "growth" });
+		const user = await customer("cancel-numbers@example.com", { plan: "pro" });
 		const url = await as(user, () =>
 			catchRedirect(m.newsletters.saveNewsletter(null, form({ name: "Numbers weekly", slug: "numbers-weekly", postalAddress: "1 Main St, Paris", archiveEnabled: "on" })))
 		);
@@ -330,7 +330,7 @@ describe("the cancel page", () => {
 		}
 		assert.ok(page.includes("Remind me instead"), "with no reason picked, the reminder");
 		const { offers } = await m.cancellation.getCancelPreview(await account(user));
-		assert.deepEqual(offers.smallerPlan, { id: "starter", name: "Starter", interval: "month", price: 19 }, "4 subscribers fit Starter");
+		assert.deepEqual(offers.smallerPlan, { id: "starter", name: "Starter", interval: "month", price: 29 }, "4 subscribers fit Starter");
 	});
 
 	test("a plan that never sent an issue shows what's left of its month instead", async () => {
@@ -385,7 +385,7 @@ describe("what its owner hears", () => {
 		const renews = m.format.formatDate(user.account.currentPeriodEnd);
 		const emails = emailsTo(user, since);
 		assert.deepEqual(emails.map(({ subject }) => subject), [`[Ostro] Your plan renews on ${renews}`]);
-		assert.ok(emails[0].text.includes("$19") && emails[0].text.includes("Cancel plan"), emails[0].text);
+		assert.ok(emails[0].text.includes("€29") && emails[0].text.includes("Cancel plan"), emails[0].text);
 	});
 });
 
