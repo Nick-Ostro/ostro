@@ -43,7 +43,7 @@ test("the two plans match the spec: prices in euros, emails a month and subscrib
 		]
 	);
 	assert.equal(getPlan("pro").name, "Pro");
-	assert.equal(getPlan("max"), null, "MailCheap's other plans are gone");
+	assert.equal(getPlan("max"), null, "Ostro's other plans are gone");
 });
 
 test("Stripe lookup keys name the plan and the interval, both ways", () => {

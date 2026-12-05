@@ -175,6 +175,8 @@ describe("blocking", () => {
 
 		assert.equal(await block(user), true);
 		assert.deepEqual(requestsFor(user), [
+			// Whether it's a new account, whose first payment a block refunds (lib/new-account-refund.js): this one paid none.
+			`GET /v1/invoices subscription=${sub}&status=paid&limit=24`,
 			`POST /v1/subscriptions/${sub} pause_collection[behavior]=void`,
 			`GET /v1/invoices subscription=${sub}&limit=10`,
 			"POST /v1/invoices/in_open/void",
@@ -193,12 +195,12 @@ describe("blocking", () => {
 			toOwner.text.includes(`and imports and changes are off. Your plan isn't billed while it's blocked, and ends on ${planEnds} if it's still blocked then. Chat with us to unblock it.`),
 			toOwner.text
 		);
-		const [toAdmins] = emailsTo(emailsBefore, "admin@example.com", "[Ostro] Account blocked");
+		const [toAdmins] = emailsTo(emailsBefore, "admin@example.com", "[Ostro] Action needed: Account blocked");
 		assert.ok(toAdmins.text.includes(`(limit 0.30%). Its plan isn't billed until it's unblocked, and ends on ${planEnds} if it's still blocked.`), toAdmins.text);
 
-		assert.deepEqual(getPlanDetails(account), ["€29 per month", "Not billed while blocked", `Ends ${planEnds} unless unblocked`]);
+		assert.deepEqual(getPlanDetails(account), ["$19 per month", "Not billed while blocked", `Ends ${planEnds} unless unblocked`]);
 		const canceledSooner = new Date(Date.now() + 5 * DAY_MS);
-		assert.deepEqual(getPlanDetails({ ...account, cancelAt: canceledSooner }), ["€29 per month", `Ends ${formatDate(canceledSooner)}`], "a cancel that comes first");
+		assert.deepEqual(getPlanDetails({ ...account, cancelAt: canceledSooner }), ["$19 per month", `Ends ${formatDate(canceledSooner)}`], "a cancel that comes first");
 		assert.match(renderToStaticMarkup(createElement(BannerBlocked, { account })), /Nothing is sent or billed until it&#x27;s unblocked/);
 		const billing = await callApi("GET", "/api/v1/billing", { key: user.key });
 		assert.deepEqual([billing.status, billing.body.status, billing.body.isActive, billing.body.billingPaused], [200, "blocked", true, true]);
@@ -252,7 +254,7 @@ describe("blocking", () => {
 		assert.deepEqual([account.status, account.billingPausedAt], ["paused", undefined]);
 		const [toOwner] = emailsTo(emailsBefore, "stripe-down@example.com", "[Ostro] Account blocked");
 		assert.doesNotMatch(toOwner.text, /isn't billed/, "the owner is told only what happened");
-		const [failed] = emailsTo(emailsBefore, "admin@example.com", "[Ostro] Blocked account still billed");
+		const [failed] = emailsTo(emailsBefore, "admin@example.com", "[Ostro] Action needed: Blocked account still billed");
 		assert.match(failed.text, new RegExp(`Account ${user.accountId} is blocked, but Stripe didn't pause its plan's billing: Stripe is down`));
 
 		const response = await withEnv({ CRON_SECRET }, () =>
@@ -278,7 +280,7 @@ describe("unblocking", () => {
 		const renewal = account.currentPeriodEnd.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 		const [toOwner] = emailsTo(emailsBefore, "resumed@example.com", "[Ostro] Account unblocked");
 		assert.ok(toOwner.text.startsWith(`Account unblocked\nYour account can send again. Your plan is billed again from its renewal on ${renewal}.\nhttp://localhost:3000/`), toOwner.text);
-		assert.deepEqual(getPlanDetails(account), ["€29 per month", `Renews ${renewal}`]);
+		assert.deepEqual(getPlanDetails(account), ["$19 per month", `Renews ${renewal}`]);
 	});
 
 	test("after a skipped renewal, the plan starts a new month that day, charged once", async () => {
@@ -327,7 +329,8 @@ describe("the hourly check", () => {
 
 		const result = await m.pause.reconcileBillingPauses();
 		assert.ok(result.paused >= 1 && result.resumed >= 1, JSON.stringify(result));
-		assert.deepEqual(requestsFor(blocked).slice(0, 2), [
+		assert.deepEqual(requestsFor(blocked).slice(0, 3), [
+			`GET /v1/invoices subscription=sub_${blocked.accountId}&status=paid&limit=24`,
 			`POST /v1/subscriptions/sub_${blocked.accountId} pause_collection[behavior]=void`,
 			`GET /v1/invoices subscription=sub_${blocked.accountId}&limit=10`,
 		]);
@@ -429,7 +432,7 @@ describe("30 days blocked", () => {
 		assert.deepEqual(emailsTo(emailsBefore, "ended-in-stripe@example.com", "[Ostro] Your plan ended"), []);
 	});
 
-	test("Stripe failing reaches the admins, and the next hour ends it", async () => {
+	test("Stripe failing shows on the admin page, and the next hour ends it", async () => {
 		const user = await customer("end-fails@example.com");
 		await block(user);
 		await blockedSince(user, 31);
@@ -438,8 +441,9 @@ describe("30 days blocked", () => {
 
 		await quietly(() => m.pause.reconcileBillingPauses());
 		stripe.isDown = false;
-		const [failed] = emailsTo(emailsBefore, "admin@example.com", "[Ostro] Blocked account's plan not ended");
-		assert.ok(failed.text.includes(`Account ${user.accountId} was blocked 30 days ago, but Stripe didn't cancel its plan: Stripe is down`), failed.text);
+		const failed = (await m.Alert.findOne({ accountId: null, key: `blocked-plan-end-failed:${user.accountId}` }).lean()).occurrences.at(-1).detail;
+		assert.ok(failed.includes(`Account ${user.accountId} was blocked 30 days ago, but Stripe didn't cancel its plan: Stripe is down`), failed);
+		assert.ok(!platformEmails.slice(emailsBefore).some(({ to }) => to.includes("admin@example.com")), "it tries again on its own, without billing it meanwhile");
 		const waiting = await loadAccount(user);
 		assert.deepEqual(
 			[waiting.subscriptionStatus, Boolean(waiting.billingPausedAt), waiting.planEndingAt],
@@ -453,21 +457,26 @@ describe("30 days blocked", () => {
 });
 
 describe("plans while blocked", () => {
-	test("a blocked account picks or changes no plan until it's unblocked, and keeps the billing portal, without plan changes", async () => {
+	test("a blocked account picks or changes no plan until it's unblocked, and keeps the billing portal for its card and invoices", async () => {
 		const user = await customer("no-plan-change@example.com");
 		await block(user);
 
-		const refused = await callApi("POST", "/api/v1/billing/change-plan", { key: user.key, body: { plan: "pro" } });
+		const refused = await callApi("POST", "/api/v1/billing/change-plan", { key: user.key, body: { plan: "growth" } });
 		assert.deepEqual([refused.status, refused.body.error.code], [403, "account_blocked"]);
-		assert.equal(await as(user, () => catchRedirect(m.billingActions.choosePlan(form({ plan: "pro", interval: "month" })))), "/billing?interval=month&error=blocked");
+		assert.equal(await as(user, () => catchRedirect(m.billingActions.choosePlan(form({ plan: "growth", interval: "month" })))), "/billing?interval=month&error=blocked");
 		assert.equal(await as(user, () => catchRedirect(m.billingActions.openBillingPortal())), "https://billing.stripe.com/p/session/bps_1");
 		const portal = stripe.requests.find(({ method, path }) => method === "POST" && path === "/v1/billing_portal/configurations").body;
 		const fields = (prefix) => [...portal].filter(([name]) => name.startsWith(prefix)).map(([, value]) => value);
 		assert.equal(portal.get("features[subscription_update][enabled]"), "false", "no plan changes");
 		assert.deepEqual(
-			[portal.get("features[payment_method_update][enabled]"), portal.get("features[invoice_history][enabled]"), portal.get("features[subscription_cancel][mode]")],
-			["true", "true", "at_period_end"],
-			"the card, invoices and canceling"
+			[
+				portal.get("metadata[purpose]"),
+				portal.get("features[payment_method_update][enabled]"),
+				portal.get("features[invoice_history][enabled]"),
+				portal.get("features[subscription_cancel][enabled]"),
+			],
+			["blocked-accounts-v2", "true", "true", "false"],
+			"the card and invoices: the cancel page cancels, which a blocked account still can"
 		);
 		assert.deepEqual(fields("features[customer_update][allowed_updates]"), ["email", "address"]);
 		assert.deepEqual(fields("business_profile["), ["https://example.com/privacy", "https://example.com/terms"]);
@@ -483,7 +492,7 @@ describe("plans while blocked", () => {
 		assert.equal(stripe.requests[0].body.get("configuration"), "bpc_blocked");
 
 		await m.Account.updateOne({ _id: user.accountId }, { $set: { subscriptionStatus: "canceled" } });
-		const checkout = await as(user, () => catchRedirect(m.checkoutRoute.GET(new Request("http://localhost:3000/billing/checkout?plan=pro&interval=month"))));
+		const checkout = await as(user, () => catchRedirect(m.checkoutRoute.GET(new Request("http://localhost:3000/billing/checkout?plan=growth&interval=month"))));
 		assert.equal(checkout, "/billing?interval=month&error=blocked", "no Checkout either once its plan ended");
 		assert.equal(stripe.requests.some(({ path }) => path === "/v1/checkout/sessions"), false);
 	});

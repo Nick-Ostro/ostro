@@ -11,7 +11,7 @@ import { activate, anonymous, as, catchRedirect, form, listPlanPrices, mockStrip
 // Ostro's marketing site adds to it through the site extensions (tests/marketing/site.test.mjs).
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const SITE_URL = "https://ostro.email";
-const CHECKOUT = "/billing/checkout?plan=pro&interval=year";
+const CHECKOUT = "/billing/checkout?plan=growth&interval=year";
 // The companies that send the emails.
 const PROVIDERS = /Amazon|\bAWS\b|\bSES\b|PostShiba|Resend/;
 
@@ -200,6 +200,18 @@ describe("public pages", () => {
 	test("every docs page exists in app/(site)", async () => {
 		for (const { href } of m.docs.DOC_PAGES) assert.ok(await exists(`app/(site)${href}/page.js`), href);
 	});
+
+	test("OpenAI's domain check gets OPENAI_APPS_CHALLENGE as plain text, and nothing without it", async () => {
+		assert.deepEqual(outcome(await visit("/.well-known/openai-apps-challenge")), { next: true });
+		const { GET } = await import("../app/.well-known/openai-apps-challenge/route.js");
+		await withEnv({ OPENAI_APPS_CHALLENGE: " challenge-token-123 " }, async () => {
+			const response = GET();
+			assert.equal(response.status, 200);
+			assert.equal(response.headers.get("content-type"), "text/plain; charset=utf-8");
+			assert.equal(await response.text(), "challenge-token-123");
+		});
+		await withEnv({ OPENAI_APPS_CHALLENGE: "" }, async () => assert.equal(GET().status, 404));
+	});
 });
 
 describe("plan buttons", () => {
@@ -214,7 +226,7 @@ describe("plan buttons", () => {
 		assert.equal(url, CHECKOUT);
 		assert.equal(await as(user, () => catchRedirect(checkout(url))), "https://checkout.stripe.com/c/pay/cs_test_site");
 		const created = calls.find(({ path }) => path === "/v1/checkout/sessions").body;
-		assert.equal(created.get("line_items[0][price]"), "price_ostro_pro_yearly");
+		assert.equal(created.get("line_items[0][price]"), "price_ostro_growth_yearly");
 		assert.equal(created.get("customer_email"), "plan-button@example.com");
 	});
 
@@ -256,7 +268,7 @@ describe("plan buttons", () => {
 
 	test("plan buttons link to checkout with the plan and a billing period", () => {
 		const { getCheckoutPath } = m.plans;
-		assert.equal(getCheckoutPath("pro", "year"), CHECKOUT);
+		assert.equal(getCheckoutPath("growth", "year"), CHECKOUT);
 		assert.equal(getCheckoutPath("starter", "weekly"), "/billing/checkout?plan=starter&interval=month");
 	});
 });
@@ -265,8 +277,8 @@ describe("pricing", () => {
 	test("the price per 1,000 emails is a month's price over the plan's emails, yearly plans spread over 12 months", () => {
 		const { PLANS, getPricePerThousand } = m.plans;
 		const perThousand = (interval) => PLANS.map((plan) => m.format.formatPriceCents(getPricePerThousand(plan, interval)));
-		assert.deepEqual(perThousand("month"), ["€1.16", "€0.79"]);
-		assert.deepEqual(perThousand("year"), ["€0.97", "€0.66"]);
+		assert.deepEqual(perThousand("month"), ["$0.95", "$0.52", "$0.40", "$0.30", "$0.17", "$0.16"]);
+		assert.deepEqual(perThousand("year"), ["$0.79", "$0.43", "$0.33", "$0.25", "$0.15", "$0.13"]);
 	});
 });
 
@@ -377,11 +389,13 @@ describe("search engines", () => {
 		}
 	});
 
-	// People look for Ostro's sign-in by name; links to it carry ?next=, which the canonical address leaves out.
-	test("sign-in is indexed on Ostro, at one address, and stays out of search on a self-hosted server", async () => {
+	// People look for Ostro's sign-in by name, as "ostro login"; links to it carry ?next=, which the canonical
+	// address leaves out.
+	test("sign-in is indexed on Ostro as its log-in page, at one address, and stays out of search on a self-hosted server", async () => {
 		const { generateMetadata } = await importFile("app/signin/page.js");
 		assert.deepEqual(await withEnv({ OSTRO_CLOUD: "true", APP_URL: SITE_URL }, () => generateMetadata()), {
-			title: "Sign in",
+			title: { absolute: "Log in to Ostro" },
+			description: "Log in to Ostro, or sign up, with Google or a code sent to your email.",
 			robots: { index: true, follow: true },
 			alternates: { canonical: `${SITE_URL}/signin` },
 		});
