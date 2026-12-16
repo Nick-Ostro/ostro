@@ -353,7 +353,7 @@ describe("PostShiba domains", () => {
 		// PostShiba sends once DKIM is in: the return path can verify at a later round of its own checks.
 		Object.assign(atPostshiba, { dkim_status: "verified", sending_allowed: true });
 		await checkedLongAgo();
-		assert.deepEqual(await as(user, () => m.domains.checkDomainAction(String(_id))), { ok: true, verified: true });
+		assert.deepEqual(await as(user, () => m.domains.checkDomainAction(String(_id))), { ok: true, verified: true, returnPathPending: true });
 		assert.equal(await returnPathStatus(), "Waiting for DNS");
 		atPostshiba.return_path_status = "verified";
 

@@ -19,7 +19,14 @@ export async function checkDomainAction(domainId) {
 	const { output, failure } = await runDashboardAction("check_domain", { id: String(domainId) });
 	revalidatePath("/domains");
 	if (failure) return toDomainError(failure, "Checking the domain");
-	return { ok: true, verified: output.verified, ...(output.dnsProblem && { problem: output.dnsProblem }) };
+	// Verified is DKIM, all sending needs: the return path can still be on its way, and the toast says so.
+	const returnPathPending = output.verified && output.mailFromStatus !== "SUCCESS";
+	return {
+		ok: true,
+		verified: output.verified,
+		...(returnPathPending && { returnPathPending: true }),
+		...(output.dnsProblem && { problem: output.dnsProblem }),
+	};
 }
 
 export async function removeDomainAction(domainId) {

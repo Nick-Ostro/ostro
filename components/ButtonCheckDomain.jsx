@@ -14,6 +14,8 @@ export default function ButtonCheckDomain({ id }) {
 			const result = await checkDomainAction(id);
 			if (result?.error) return void toast.error(result.error);
 			if (result.problem) toast.error(result.problem);
+			else if (result.returnPathPending)
+				toast.success("Ready to send. The return path is still waiting for DNS, which can take up to a few hours.");
 			else if (result.verified) toast.success("Everything is in place");
 			else toast.message("Some records aren't there yet. DNS changes can take up to a few hours.");
 		});

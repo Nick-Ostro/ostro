@@ -1,5 +1,12 @@
 import ButtonCopy from "@/components/ButtonCopy";
 
+// An MX record's value comes as "10 feedback-smtp.…": most DNS providers ask for the priority and the mail server in
+// separate boxes, so they show, and copy, apart.
+function splitMx(record) {
+	const match = record.type === "MX" ? /^(\d+)\s+(\S+)$/.exec(record.value ?? "") : null;
+	return match ? { priority: match[1], server: match[2] } : null;
+}
+
 // The host column fits ps1._domainkey on a 375 px phone; values get cut first, and their button copies them whole.
 export default function TableDnsRecords({ records }) {
 	return (
@@ -23,10 +30,22 @@ export default function TableDnsRecords({ records }) {
 								</div>
 							</td>
 							<td className="max-w-0 py-2 pr-3 align-middle">
-								<div className="flex items-center gap-1">
-									<span className="truncate font-mono text-xs">{record.value}</span>
-									<ButtonCopy value={record.value} label="Copy value" />
-								</div>
+								{splitMx(record) ? (
+									<div className="flex flex-col gap-0.5">
+										<div className="flex items-center gap-1">
+											<span className="truncate font-mono text-xs">{splitMx(record).server}</span>
+											<ButtonCopy value={splitMx(record).server} label="Copy mail server" />
+										</div>
+										<span className="text-xs text-muted-foreground">
+											Mail server. Priority: <span className="font-mono text-foreground">{splitMx(record).priority}</span>
+										</span>
+									</div>
+								) : (
+									<div className="flex items-center gap-1">
+										<span className="truncate font-mono text-xs">{record.value}</span>
+										<ButtonCopy value={record.value} label="Copy value" />
+									</div>
+								)}
 							</td>
 						</tr>
 					))}

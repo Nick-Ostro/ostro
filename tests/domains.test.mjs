@@ -95,7 +95,10 @@ function readRecordRows(card) {
 	return findAll(card, (node) => node.type === "tr" && findAll(node, ({ type }) => type === "td").length > 0).map((row) =>
 		findAll(row, ({ type }) => type === "td").map((cell) => {
 			const [copy] = findAll(cell, ({ type }) => type === m.ButtonCopy);
-			return copy ? { shown: textOf(cell), copied: copy.props.value } : textOf(cell);
+			// An MX value shows its priority on a line of its own, apart from the mail server the button copies.
+			const [mx] = findAll(cell, ({ props }) => props?.className?.includes?.("flex-col"));
+			const shown = mx ? textOf(findAll(mx, ({ type }) => type === "span")[0]) : textOf(cell);
+			return copy ? { shown, copied: copy.props.value } : textOf(cell);
 		})
 	);
 }
@@ -293,7 +296,11 @@ describe("own domains", () => {
 
 		state.identities.get("owner-mail.com").verified = true;
 		cnames.set("news.owner-mail.com", ["cname.ostro.email"]);
-		assert.deepEqual(await as(user, () => m.domains.checkDomainAction(String(domain._id))), { ok: true, verified: true });
+		assert.deepEqual(
+			await as(user, () => m.domains.checkDomainAction(String(domain._id))),
+			{ ok: true, verified: true, returnPathPending: true },
+			"it sends once DKIM is in, and the toast says the return path is still on its way"
+		);
 		assert.equal((await m.Newsletter.findOne({ accountId: user.accountId }).lean()).archiveHost, undefined, "a CNAME to Ostro moves nothing");
 
 		assert.deepEqual(await as(user, () => m.campaigns.sendTestCampaign(id)), { ok: true });
@@ -335,11 +342,12 @@ describe("own domains", () => {
 			}
 		}
 		const shown = (card) => readRecordRows(card).map(([type, host, value]) => [type, host.shown, value.shown]);
+		assert.match(textOf(cards[0]), /Mail server\. Priority: 10/, "the MX record's priority, for providers that ask for it apart");
 		assert.deepEqual(shown(cards[0]), [
 			["CNAME", "tok1._domainkey", "tok1.dkim.amazonses.com"],
 			["CNAME", "tok2._domainkey", "tok2.dkim.amazonses.com"],
 			["CNAME", "tok3._domainkey", "tok3.dkim.amazonses.com"],
-			["MX", "bounce", "10 feedback-smtp.us-east-1.amazonses.com"],
+			["MX", "bounce", "feedback-smtp.us-east-1.amazonses.com"],
 			["TXT", "bounce", "v=spf1 include:amazonses.com ~all"],
 			["TXT", "_dmarc", "v=DMARC1; p=none;"],
 		]);
