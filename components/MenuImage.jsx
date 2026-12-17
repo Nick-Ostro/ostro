@@ -4,10 +4,13 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useEditorState } from "@tiptap/react";
 import { NodeSelection } from "@tiptap/pm/state";
-import { AlignCenter, AlignLeft, AlignRight, CornerDownLeft, Crop, Trash2 } from "lucide-react";
+import { AlignCenter, AlignLeft, AlignRight, Copy, CornerDownLeft, Crop, ImageUp, SquareRoundCorner, Trash2 } from "lucide-react";
 import DialogCropPicture from "@/components/DialogCropPicture";
+import DialogImagePicker from "@/components/DialogImagePicker";
 import { ButtonFormat } from "@/components/MenuFormat";
+import PanelRadius from "@/components/PanelRadius";
 import { getCroppedWidth } from "@/lib/crop-picture";
+import { getReplacedSize } from "@/lib/editor-image";
 import { deleteBlock } from "@/lib/editor-undo-delete";
 import { getDisplaySize } from "@/lib/upload-image";
 
@@ -18,10 +21,14 @@ import { getDisplaySize } from "@/lib/upload-image";
 export default function MenuImage({ editor }) {
 	const [hovered, setHovered] = useState(null);
 	const [isEditingAlt, setIsEditingAlt] = useState(false);
+	// The picture whose corners the toolbar shows, by its place: another one shows its buttons.
+	const [cornersPos, setCornersPos] = useState(null);
 	const [isFocusInside, setIsFocusInside] = useState(false);
 	const [isDragging, setIsDragging] = useState(false);
 	// The picture being cropped: its src and width, which the cropped one replaces wherever it is by then.
 	const [cropping, setCropping] = useState(null);
+	// The picture being replaced: { pos, src }, which the one picked takes the place of.
+	const [replacing, setReplacing] = useState(null);
 	const menuRef = useRef(null);
 	const target = useEditorState({ editor, selector: ({ editor: current }) => getTarget(current, hovered, isFocusInside) });
 	const image = target && !isDragging ? editor.view.nodeDOM(target.pos) : null;
@@ -67,10 +74,20 @@ export default function MenuImage({ editor }) {
 			editor.off("transaction", place);
 			window.removeEventListener("resize", place);
 		};
-	}, [editor, image, isEditingAlt]);
+	}, [editor, image, isEditingAlt, cornersPos]);
 
 	const dialog = (
-		<DialogCropPicture picture={cropping} onClose={() => setCropping(null)} onCropped={(cropped) => replacePicture(editor, cropping, cropped)} />
+		<>
+			<DialogCropPicture picture={cropping} onClose={() => setCropping(null)} onCropped={(cropped) => replacePicture(editor, cropping, cropped)} />
+			<DialogImagePicker
+				open={Boolean(replacing)}
+				onOpenChange={(open) => !open && setReplacing(null)}
+				onSelect={(picked) => {
+					swapPicture(editor, replacing, picked);
+					setReplacing(null);
+				}}
+			/>
+		</>
 	);
 	if (!container || !image) return dialog;
 
@@ -94,8 +111,33 @@ export default function MenuImage({ editor }) {
 		editor.chain().focus().setNodeSelection(target.pos).run();
 	}
 
+	function editCorners() {
+		editor.chain().setNodeSelection(target.pos).run();
+		setCornersPos(target.pos);
+	}
+
+	function changeCorners(radius) {
+		editor.chain().command(({ tr }) => Boolean(tr.setNodeAttribute(target.pos, "radius", radius))).run();
+	}
+
+	function finishCorners() {
+		setCornersPos(null);
+		editor.chain().focus().setNodeSelection(target.pos).run();
+	}
+
 	function remove() {
 		deleteBlock(editor, target.pos);
+		setHovered(null);
+	}
+
+	function duplicate() {
+		editor.chain().focus().duplicateBlock(target.pos).run();
+	}
+
+	function replace() {
+		const node = editor.state.doc.nodeAt(target.pos);
+		if (!node) return;
+		setReplacing({ pos: target.pos, src: node.attrs.src });
 		setHovered(null);
 	}
 
@@ -118,7 +160,11 @@ export default function MenuImage({ editor }) {
 					className="absolute top-0 left-0 z-20 animate-in duration-150 fade-in-0"
 				>
 					<div className="flex items-center gap-0.5 rounded-xl border bg-popover p-1 text-popover-foreground shadow-lg">
-						{isEditingAlt ? (
+						{cornersPos === target.pos ? (
+							<div onMouseDown={(event) => event.target instanceof HTMLInputElement || event.preventDefault()}>
+								<PanelRadius value={target.radius} onChange={changeCorners} onClose={finishCorners} isSquareDefault />
+							</div>
+						) : isEditingAlt ? (
 							<form
 								onSubmit={(event) => {
 									event.preventDefault();
@@ -156,8 +202,17 @@ export default function MenuImage({ editor }) {
 								<ButtonFormat label={target.alt ? `Alt text: ${target.alt}` : "Add alt text"} isActive={Boolean(target.alt)} onClick={editAlt}>
 									<span className="text-xs font-semibold">Alt</span>
 								</ButtonFormat>
+								<ButtonFormat label="Corners" isActive={target.radius !== null} onClick={editCorners}>
+									<SquareRoundCorner />
+								</ButtonFormat>
+								<ButtonFormat label="Replace image" onClick={replace}>
+									<ImageUp />
+								</ButtonFormat>
 								<ButtonFormat label="Crop" onClick={crop}>
 									<Crop />
+								</ButtonFormat>
+								<ButtonFormat label="Duplicate image (⌘D)" onClick={duplicate}>
+									<Copy />
 								</ButtonFormat>
 								<ButtonFormat label="Delete image" onClick={remove}>
 									<Trash2 />
@@ -186,6 +241,25 @@ function replacePicture(editor, cropping, cropped) {
 	if (tr.docChanged) editor.view.dispatch(tr);
 }
 
+// The picked picture in place of the one being replaced, where it is by then: at its width, so the layout stays, with
+// its own height and no alt text, which described the old one. Its place, corners and link stay.
+function swapPicture(editor, replacing, picked) {
+	if (editor.isDestroyed || !replacing || !picked?.url) return;
+	const { doc } = editor.state;
+	let pos = doc.nodeAt(replacing.pos)?.attrs.src === replacing.src ? replacing.pos : null;
+	if (pos === null) {
+		doc.descendants((node, at) => {
+			if (pos === null && node.type.name === "image" && node.attrs.src === replacing.src) pos = at;
+			return pos === null;
+		});
+	}
+	const node = pos === null ? null : doc.nodeAt(pos);
+	if (!node) return;
+	const size = getReplacedSize(node.attrs.width, picked);
+	editor.view.dispatch(editor.state.tr.setNodeMarkup(pos, undefined, { ...node.attrs, ...size, src: picked.url, alt: "" }));
+	editor.commands.focus();
+}
+
 // The picture being edited from the toolbar, else the one under the pointer, else the selected one while the editor has
 // the focus.
 function getTarget(editor, hovered, isFocusInside) {
@@ -195,7 +269,7 @@ function getTarget(editor, hovered, isFocusInside) {
 	const isPinned = isFocusInside && !editor.isFocused && selected !== null;
 	const pos = isPinned ? selected : (getImagePos(editor.view, hovered) ?? (editor.isFocused ? selected : null));
 	const node = pos === null ? null : doc.nodeAt(pos);
-	return node?.type.name === "image" ? { pos, align: node.attrs.align, alt: node.attrs.alt ?? "" } : null;
+	return node?.type.name === "image" ? { pos, align: node.attrs.align, alt: node.attrs.alt ?? "", radius: node.attrs.radius ?? null } : null;
 }
 
 function getImagePos(view, element) {

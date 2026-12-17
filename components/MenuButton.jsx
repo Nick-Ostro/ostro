@@ -3,13 +3,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useEditorState } from "@tiptap/react";
 import { BubbleMenu } from "@tiptap/react/menus";
-import { ALargeSmall, ArrowLeft, BadgeCheck, CornerDownLeft, Link, Mail, PaintBucket, SquareRoundCorner, Trash2 } from "lucide-react";
+import { ALargeSmall, ArrowLeft, BadgeCheck, Copy, CornerDownLeft, Link, Mail, PaintBucket, SquareRoundCorner, Trash2 } from "lucide-react";
 import ImageFavicon from "@/components/ImageFavicon";
 import { ButtonFormat } from "@/components/MenuFormat";
 import { ALIGNMENTS } from "@/components/MenuImage";
 import IconTextColor from "@/components/IconTextColor";
 import PanelColor, { getPanelColors } from "@/components/PanelColor";
-import { MAX_BUTTON_RADIUS, isButtonLink } from "@/lib/buttons";
+import PanelRadius from "@/components/PanelRadius";
+import { isButtonLink } from "@/lib/buttons";
 import { TEXT_SIZE_LABELS } from "@/lib/custom-styles";
 import { findButton } from "@/lib/editor-button";
 import { deleteBlock } from "@/lib/editor-undo-delete";
@@ -104,6 +105,11 @@ export default function MenuButton({ editor, isEditingLink, onEditLink, actionLi
 		if (found) deleteBlock(editor, found.pos);
 	}
 
+	function duplicate() {
+		const found = findButton(editor.state);
+		if (found) editor.chain().focus().duplicateBlock(found.pos).run();
+	}
+
 	return (
 		<BubbleMenu
 			editor={editor}
@@ -142,7 +148,7 @@ export default function MenuButton({ editor, isEditingLink, onEditLink, actionLi
 				) : panel === "radius" && !isEditingLink ? (
 					<PanelRadius
 						value={button?.radius ?? null}
-						themeRadius={themeRadius}
+						start={themeRadius}
 						onChange={(radius) => change({ radius }, { isFocused: false })}
 						onClose={closePanel}
 					/>
@@ -197,6 +203,9 @@ export default function MenuButton({ editor, isEditingLink, onEditLink, actionLi
 						</ButtonFormat>
 						<span aria-hidden className="mx-0.5 h-5 w-px bg-border" />
 						{isAction ? <LabelActionLink label={actionLink.label} /> : <ButtonLink href={button?.href} onClick={() => onEditLink(true)} />}
+						<ButtonFormat label="Duplicate button (⌘D)" onClick={duplicate}>
+							<Copy />
+						</ButtonFormat>
 						<ButtonFormat label="Delete button" onClick={remove}>
 							<Trash2 />
 						</ButtonFormat>
@@ -204,48 +213,6 @@ export default function MenuButton({ editor, isEditingLink, onEditLink, actionLi
 				)}
 			</div>
 		</BubbleMenu>
-	);
-}
-
-// The button's corners, from square to round ends: a slider that starts at the newsletter's corners while the button
-// has none of its own, Round for a pill whatever its height, and Default back to the newsletter's.
-function PanelRadius({ value, themeRadius, onChange, onClose }) {
-	const isFull = value === "full";
-	const pixels = value === null ? Math.min(themeRadius, MAX_BUTTON_RADIUS) : isFull ? MAX_BUTTON_RADIUS : Number(value);
-	const option = (label, isActive, onClick) => (
-		<button
-			type="button"
-			aria-pressed={isActive}
-			onClick={onClick}
-			className={cn(
-				"h-8 rounded-lg px-2 text-xs text-muted-foreground transition-colors duration-150 hover:bg-accent hover:text-foreground",
-				isActive && "bg-accent text-foreground"
-			)}
-		>
-			{label}
-		</button>
-	);
-	return (
-		<div className="flex items-center gap-1">
-			<ButtonFormat label="Back" onClick={onClose}>
-				<ArrowLeft />
-			</ButtonFormat>
-			<span className="pr-1 text-xs font-semibold text-muted-foreground">Corners</span>
-			<input
-				type="range"
-				min={0}
-				max={MAX_BUTTON_RADIUS}
-				step={1}
-				value={pixels}
-				aria-label="Corner radius"
-				onChange={(event) => onChange(event.target.value)}
-				className="w-32 accent-foreground"
-			/>
-			<span className="w-9 text-right font-mono text-xs text-muted-foreground tabular-nums">{isFull ? "Round" : `${pixels}px`}</span>
-			{option("Square", value === "0", () => onChange("0"))}
-			{option("Round", isFull, () => onChange("full"))}
-			{option("Default", value === null, () => onChange(null))}
-		</div>
 	);
 }
 

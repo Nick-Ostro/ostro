@@ -44,7 +44,7 @@ test("editor issues get inline styles in emails", () => {
 	assert.ok(html.includes('<li><p style="margin:0;">One</p></li>'));
 	assert.ok(
 		html.includes(
-			'<img style="display:block;max-width:100%;height:auto;margin:24px auto;border-radius:8px;" src="https://cdn.example.com/chart.png"'
+			'<img style="display:block;max-width:100%;height:auto;margin:24px auto;border-radius:0px;" src="https://cdn.example.com/chart.png"'
 		)
 	);
 	assert.ok(html.includes(UNSUBSCRIBE_PLACEHOLDER), "the footer is added");
@@ -59,7 +59,7 @@ test("a picture placed left or right stays there in the email and on the archive
 	assert.ok(cleaned.includes('<img src="https://cdn.example.com/top.png" alt="" width="240" height="120">'), "an unknown alignment is dropped");
 
 	const email = renderEmail({ format: "rich", html, subject: "Pictures", newsletter: { name: "Field notes" } }).html;
-	const margins = Object.fromEntries([...email.matchAll(/margin:([^;]+);border-radius:8px;" src="https:\/\/cdn\.example\.com\/(\w+)\.png"/g)].map(([, margin, name]) => [name, margin]));
+	const margins = Object.fromEntries([...email.matchAll(/margin:([^;]+);border-radius:0px;" src="https:\/\/cdn\.example\.com\/(\w+)\.png"/g)].map(([, margin, name]) => [name, margin]));
 	assert.deepEqual(margins, { left: "24px auto 24px 0", right: "24px 0 24px auto", center: "24px auto", top: "24px auto" });
 	assert.ok(!email.includes("data-align"), "emails carry the alignment in their styles");
 

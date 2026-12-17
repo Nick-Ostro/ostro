@@ -4,7 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { NodeViewContent, NodeViewWrapper, ReactNodeViewRenderer } from "@tiptap/react";
 import { TextSelection } from "@tiptap/pm/state";
-import { ArrowLeft, Check, PaintBucket, Palette, Plus, Scan, Square, SquareRoundCorner, Ungroup } from "lucide-react";
+import { ArrowLeft, Check, Copy, PaintBucket, Palette, Plus, Scan, Square, SquareRoundCorner, Ungroup } from "lucide-react";
 import IconTextColor from "@/components/IconTextColor";
 import { ButtonFormat } from "@/components/MenuFormat";
 import PanelColor, { getPanelColors } from "@/components/PanelColor";
@@ -57,6 +57,11 @@ export default function BlockCallout({ node, updateAttributes, editor, getPos, e
 			.focus()
 			.scrollIntoView()
 			.run();
+	}
+
+	function duplicate() {
+		const pos = getPos();
+		if (typeof pos === "number") editor.chain().focus().duplicateBlock(pos).run();
 	}
 
 	// The box's blocks back in the issue.
@@ -158,6 +163,9 @@ export default function BlockCallout({ node, updateAttributes, editor, getPos, e
 							<span aria-hidden="true" className="mx-0.5 h-5 w-px bg-border" />
 							<ButtonFormat label="Add a block at the end" onClick={addBlock}>
 								<Plus />
+							</ButtonFormat>
+							<ButtonFormat label="Duplicate box (⌘D)" onClick={duplicate}>
+								<Copy />
 							</ButtonFormat>
 							<ButtonFormat label="Remove the box, keep its content" onClick={remove}>
 								<Ungroup />

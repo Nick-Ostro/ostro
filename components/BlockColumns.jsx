@@ -3,10 +3,11 @@
 import { useRef } from "react";
 import { createPortal } from "react-dom";
 import { NodeViewContent, NodeViewWrapper, ReactNodeViewRenderer } from "@tiptap/react";
-import { Ungroup } from "lucide-react";
+import { Copy, Ungroup } from "lucide-react";
 import { ButtonFormat } from "@/components/MenuFormat";
 import { COLUMN_LAYOUTS, COLUMN_LAYOUT_LABELS, readColumnLayout } from "@/lib/columns";
 import { Columns, changeColumnsLayout, removeColumns } from "@/lib/editor-columns";
+import { duplicateBlockAt } from "@/lib/editor-duplicate";
 import { useIsInside, useToolbarPlace } from "@/lib/use-block-toolbar";
 
 // Columns (lib/columns.js) with a toolbar above them while the cursor is in them: their layout, and a way to put their
@@ -47,6 +48,9 @@ export default function BlockColumns({ node, editor, getPos }) {
 							</ButtonFormat>
 						))}
 						<span aria-hidden="true" className="mx-0.5 h-5 w-px bg-border" />
+						<ButtonFormat label="Duplicate columns (⌘D)" onClick={() => run((state, pos) => duplicateBlockAt(state, pos))}>
+							<Copy />
+						</ButtonFormat>
 						<ButtonFormat label="Remove the columns, keep their content" onClick={() => run(removeColumns)}>
 							<Ungroup />
 						</ButtonFormat>

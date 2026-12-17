@@ -32,6 +32,7 @@ import {
 } from "@/app/(app)/campaigns/actions";
 import AvatarNewsletter from "@/components/AvatarNewsletter";
 import BadgeStatus from "@/components/BadgeStatus";
+import ButtonsHistory from "@/components/ButtonsHistory";
 import CardSettings from "@/components/CardSettings";
 import CardTips from "@/components/CardTips";
 import DialogDiscardCampaign from "@/components/DialogDiscardCampaign";
@@ -51,6 +52,7 @@ import PickerAuthor from "@/components/PickerAuthor";
 import RowCampaign from "@/components/RowCampaign";
 import StackCollaborators from "@/components/StackCollaborators";
 import StatusSaved from "@/components/StatusSaved";
+import ToggleDevice from "@/components/ToggleDevice";
 import { Button } from "@/components/ui/button";
 import {
 	DropdownMenu,
@@ -152,6 +154,9 @@ export default function FormCampaign({
 		body: initialBody,
 	});
 	const editorRef = useRef(null);
+	const [editor, setEditor] = useState(null);
+	// The editor at a computer's width or a phone's, a computer's each time the page opens.
+	const [device, setDevice] = useState("desktop");
 	// The write step's card, beside which the editor's problems show (components/GutterProblems.jsx).
 	const writeRef = useRef(null);
 	const subjectRef = useRef(null);
@@ -486,6 +491,8 @@ export default function FormCampaign({
 		return (
 			<>
 				{saved}
+				{editor && !isHtml && <ButtonsHistory editor={editor} />}
+				{!isHtml && <ToggleDevice value={device} onChange={setDevice} />}
 				<Button
 					variant="outline"
 					onClick={(event) => openPreview(event.currentTarget)}
@@ -537,7 +544,12 @@ export default function FormCampaign({
 				)}
 
 				<section ref={writeRef} aria-label="Write" hidden={step !== "write"} className="relative">
-					<div className="overflow-hidden rounded-xl bg-card shadow-border animate-enter">
+					<div
+						className={cn(
+							"mx-auto w-full overflow-hidden rounded-xl bg-card shadow-border transition-[max-width] duration-200 ease-out animate-enter",
+							device === "mobile" ? "max-w-[26rem]" : "max-w-full"
+						)}
+					>
 						<div className="divide-y divide-border/60 border-b border-border/60">
 							<RowCampaign label="Subject">
 								<div className="flex min-w-0 items-center gap-1">
@@ -592,6 +604,7 @@ export default function FormCampaign({
 									onContactFieldsChange={setEditedFields}
 									newsletter={newsletter}
 									sections={sections.context}
+									onEditor={setEditor}
 								/>
 								{!isWebOnly && <FooterEmail newsletter={newsletter} />}
 							</>

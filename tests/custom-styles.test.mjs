@@ -8,7 +8,7 @@ import { cleanRichHtml } from "../lib/clean-html.js";
 import { getEmailTextSize, inlineCustomStyles } from "../lib/custom-styles.js";
 import { ButtonBlock } from "../lib/editor-button.js";
 import { Callout, getBoxVariables } from "../lib/editor-callout.js";
-import { TextColor, TextSize } from "../lib/editor-text-style.js";
+import { TextAlign, TextColor, TextSize } from "../lib/editor-text-style.js";
 import { renderEmailBody } from "../lib/render-email.js";
 import { sanitizeIssueHtml } from "../lib/safe-html.js";
 import { getEmailTheme, resolveTheme } from "../lib/themes.js";
@@ -167,4 +167,21 @@ test("in the editor, a box keeps its own styles, and draws them as the website d
 		"--box-border": "3px solid #ff0000",
 	});
 	assert.deepEqual(getBoxVariables({ padding: 999, border: null, borderWidth: 2 }), {});
+});
+
+test("a paragraph or a heading keeps its alignment, with its size, in the issue, the email and on the website", () => {
+	const stored = '<h2 id="menu" data-size="large" data-text-align="center">Menu</h2><p data-text-align="right">Right</p>';
+	assert.equal(cleanRichHtml(stored), stored);
+	assert.equal(cleanRichHtml('<p data-text-align="justify" style="text-align:center">Odd</p>'), "<p>Odd</p>");
+
+	const body = renderEmailBody({ format: "rich", html: stored });
+	assert.ok(body.includes('<h2 id="menu" style="font-size:30px;text-align:center;">Menu</h2>'));
+	assert.ok(body.includes('<p style="text-align:right;">Right</p>'));
+
+	assert.equal(sanitizeIssueHtml(stored), stored);
+	assert.doesNotMatch(sanitizeIssueHtml('<p data-text-align="left;color:red">x</p>'), /left|color/);
+
+	const schema = getSchema([StarterKit, TextAlign, TextSize]);
+	const paragraph = schema.node("paragraph", { textAlign: "center", size: "small" }, [schema.text("Hi")]);
+	assert.deepEqual(schema.nodes.paragraph.spec.toDOM(paragraph)[1], { "data-text-align": "center", "data-size": "small" });
 });

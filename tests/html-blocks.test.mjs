@@ -231,7 +231,7 @@ describe("where HTML blocks go", () => {
 		assert.equal(cleanRichHtml(html), html, "the issue's cleaner reads it as words");
 	});
 
-	test("a block's pictures keep the corners its HTML gives them, square without any, not the theme's", () => {
+	test("a block's pictures keep the corners its HTML gives them, square without any, like the editor's own", () => {
 		const pictures =
 			'<img src="https://cdn.example.com/a.png" alt=""><img src="https://cdn.example.com/b.png" style="width:100px">' +
 			'<img src="https://cdn.example.com/c.png" style="border-radius:4px"><img src="https://cdn.example.com/d.png" style="width:9px;border-top-left-radius:6px">';
@@ -241,7 +241,7 @@ describe("where HTML blocks go", () => {
 		const rounded = { ...NEWSLETTER, theme: { radius: "large" } };
 		const email = renderEmail({ format: "rich", html: `<img src="https://cdn.example.com/editor.png">${block(pictures)}`, subject: "Hi", newsletter: rounded }).html;
 		assert.ok(emailBody(email).includes(`<div data-html-block="">${kept}</div>`), "in emails");
-		assert.match(emailBody(email), /<img style="[^"]*border-radius:12px;" src="https:\/\/cdn\.example\.com\/editor\.png">/, "the editor's own picture keeps the theme's");
+		assert.match(emailBody(email), /<img style="[^"]*border-radius:0px;" src="https:\/\/cdn\.example\.com\/editor\.png">/, "the editor's own picture is square too, whatever the theme");
 		assert.ok(renderBlockPreview(pictures, rounded).includes(kept), "in the editor's preview");
 	});
 

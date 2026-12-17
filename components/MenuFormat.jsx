@@ -6,6 +6,9 @@ import { BubbleMenu } from "@tiptap/react/menus";
 import { NodeSelection } from "@tiptap/pm/state";
 import {
 	ALargeSmall,
+	AlignCenter,
+	AlignLeft,
+	AlignRight,
 	ArrowLeft,
 	Bold,
 	CornerDownLeft,
@@ -28,6 +31,11 @@ import { normalizeUrl } from "@/lib/links";
 import { cn } from "@/lib/utils";
 
 const SIZES = ["small", "normal", "large", "xlarge"];
+const TEXT_ALIGNMENTS = [
+	{ value: null, label: "Align left", icon: AlignLeft },
+	{ value: "center", label: "Center", icon: AlignCenter },
+	{ value: "right", label: "Align right", icon: AlignRight },
+];
 
 // newsletter: whose colors the text color offers first.
 export default function MenuFormat({ editor, isEditingLink, onEditLink, newsletter = null }) {
@@ -49,6 +57,7 @@ export default function MenuFormat({ editor, isEditingLink, onEditLink, newslett
 			isQuote: current.isActive("blockquote"),
 			color: current.getAttributes("textColor").color ?? null,
 			size: readBlockSize(current),
+			align: current.state.selection.$from.parent.attrs.textAlign ?? null,
 			// The blocks selected into a section of their own (components/BlockSection.jsx), whose settings open.
 			canMakeSection: !isInSection(current.state) && current.can().wrapIn("section"),
 		}),
@@ -140,6 +149,17 @@ export default function MenuFormat({ editor, isEditingLink, onEditLink, newslett
 							</button>
 						))}
 					</div>
+				) : panel === "align" && !isEditingLink ? (
+					<div className="flex items-center gap-0.5" role="group" aria-label="Alignment">
+						<ButtonFormat label="Back" onClick={() => setPanel(null)}>
+							<ArrowLeft />
+						</ButtonFormat>
+						{TEXT_ALIGNMENTS.map(({ value, label, icon: Icon }) => (
+							<ButtonFormat key={label} label={label} isActive={state.align === value} onClick={() => editor.chain().focus().setTextAlign(value).run()}>
+								<Icon />
+							</ButtonFormat>
+						))}
+					</div>
 				) : isEditingLink ? (
 					<form onSubmit={applyLink} className="flex items-center gap-0.5">
 						<input
@@ -189,6 +209,9 @@ export default function MenuFormat({ editor, isEditingLink, onEditLink, newslett
 						</ButtonFormat>
 						<ButtonFormat label="Text size" isActive={state.size !== "normal"} onClick={() => setPanel("size")}>
 							<ALargeSmall />
+						</ButtonFormat>
+						<ButtonFormat label="Alignment" isActive={state.align !== null} onClick={() => setPanel("align")}>
+							<AlignIcon align={state.align} />
 						</ButtonFormat>
 						<span aria-hidden className="mx-0.5 h-5 w-px bg-border" />
 						<ButtonFormat
@@ -250,6 +273,11 @@ export function ButtonFormat({ label, isActive, type = "button", onClick, childr
 			{children}
 		</button>
 	);
+}
+
+function AlignIcon({ align }) {
+	const Icon = TEXT_ALIGNMENTS.find(({ value }) => value === align)?.icon ?? AlignLeft;
+	return <Icon />;
 }
 
 // The size of the block the selection starts in, a paragraph's or a heading's, "normal" without one.

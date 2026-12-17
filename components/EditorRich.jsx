@@ -13,6 +13,7 @@ import { VideoBlock } from "@/components/BlockVideo";
 import DialogContactFields from "@/components/DialogContactFields";
 import DialogImagePicker from "@/components/DialogImagePicker";
 import GutterProblems from "@/components/GutterProblems";
+import MenuBlock from "@/components/MenuBlock";
 import MenuButton from "@/components/MenuButton";
 import MenuFormat from "@/components/MenuFormat";
 import MenuImage from "@/components/MenuImage";
@@ -23,10 +24,11 @@ import { isButtonLink } from "@/lib/buttons";
 import { BlockHandle } from "@/lib/editor-block-handle";
 import { ButtonBlock, findButton } from "@/lib/editor-button";
 import { Column } from "@/lib/editor-columns";
+import { DuplicateBlock } from "@/lib/editor-duplicate";
 import { findWords } from "@/lib/editor-find";
 import { ImageAligned } from "@/lib/editor-image";
 import { MergeTags, setEditorFields } from "@/lib/editor-merge-tags";
-import { TextColor, TextSize } from "@/lib/editor-text-style";
+import { TextAlign, TextColor, TextSize } from "@/lib/editor-text-style";
 import { Problems, findDocProblems, findProblem, revealProblem, setProblemSegments } from "@/lib/editor-problems";
 import { UndoDelete } from "@/lib/editor-undo-delete";
 import { fieldTag } from "@/lib/merge-tags";
@@ -60,6 +62,7 @@ export default function EditorRich({
 	sections = null,
 	actionLink = null,
 	minHeight = MIN_HEIGHT,
+	onEditor = null,
 }) {
 	const [isEditingLink, setIsEditingLink] = useState(false);
 	const [isEditingButtonLink, setIsEditingButtonLink] = useState(false);
@@ -91,6 +94,7 @@ export default function EditorRich({
 			}),
 			TextColor,
 			TextSize,
+			TextAlign,
 			CalloutBlock.configure({ newsletter }),
 			ColumnsBlock,
 			Column,
@@ -99,6 +103,7 @@ export default function EditorRich({
 			VideoBlock,
 			Section,
 			BlockHandle,
+			DuplicateBlock,
 			UndoDelete,
 			MergeTags.configure({ contactFields }),
 			Problems.configure({ contactFields }),
@@ -142,6 +147,11 @@ export default function EditorRich({
 	});
 	useFileDropGuard();
 
+	// The page's own controls, like undo and redo in the campaign's top bar, use the editor once it's made.
+	useEffect(() => {
+		if (editor && onEditor) onEditor(editor);
+	}, [editor, onEditor]);
+
 	// A button whose link is missing or looks broken opens its link field, an HTML block its HTML, which says what's wrong
 	// under it, and words get their dot's message beside them.
 	function reveal(found) {
@@ -178,7 +188,7 @@ export default function EditorRich({
 
 	return (
 		<SectionsContext value={sections}>
-			<EditorContent editor={editor} className="relative" />
+			<EditorContent editor={editor} className="relative @container/issue-editor" />
 			<GutterProblems
 				editor={editor}
 				gutterRef={gutterRef}
@@ -195,6 +205,7 @@ export default function EditorRich({
 				newsletter={newsletter}
 			/>
 			<MenuImage editor={editor} />
+			<MenuBlock editor={editor} />
 			<TooltipMergeTag editor={editor} contactFields={contactFields} />
 			<DialogImagePicker
 				open={isPickingImage}

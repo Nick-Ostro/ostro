@@ -760,6 +760,12 @@ html:has([data-campaign-steps], [data-automation-canvas]):not(:has([data-sidebar
     font-size: 1.1875rem;
     margin: 1.75em 0 0.5em;
   }
+  & :is(p, h1, h2, h3)[data-text-align="center"] {
+    text-align: center;
+  }
+  & :is(p, h1, h2, h3)[data-text-align="right"] {
+    text-align: right;
+  }
   & :is(p, h1, h2, h3)[data-size="small"] {
     font-size: calc(var(--prose-size) * 0.85);
   }
@@ -806,7 +812,7 @@ html:has([data-campaign-steps], [data-automation-canvas]):not(:has([data-sidebar
   }
   & img {
     margin: 2em auto;
-    border-radius: var(--theme-image-radius, 0.75rem);
+    border-radius: var(--image-radius, 0);
     outline: 1px solid color-mix(in oklab, var(--foreground) 8%, transparent);
     outline-offset: -1px;
   }
@@ -894,8 +900,14 @@ html:has([data-campaign-steps], [data-automation-canvas]):not(:has([data-sidebar
   @media (max-width: 40rem) {
     & [data-columns],
     & [data-columns][data-layout],
-    & [data-columns]:has(> [data-column]:nth-child(3)),
+    & [data-columns]:has(> [data-column]:nth-child(3)) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  /* The editor stacks them by its own width, which its phone view narrows (components/EditorRich.jsx). */
+  @container issue-editor (max-width: 30rem) {
     &.tiptap [data-columns] > [data-node-view-content] > [data-node-view-content-react],
+    &.tiptap [data-columns][data-layout] > [data-node-view-content] > [data-node-view-content-react],
     &.tiptap [data-columns] > [data-node-view-content] > [data-node-view-content-react]:has(> [data-column]:nth-child(3)) {
       grid-template-columns: minmax(0, 1fr);
     }

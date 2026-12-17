@@ -83,7 +83,7 @@ export default function WritingPage() {
 			<ul>
 				<li>
 					<strong>Formatting</strong>: select text to get bold, italic, strikethrough, a link, a text color, a text size (small,
-					normal, large or extra large), three heading levels and a quote. The text color offers your newsletter&apos;s own colors
+					normal, large or extra large), its alignment (left, center or right), three heading levels and a quote. The text color offers your newsletter&apos;s own colors
 					first, a few others, and any color with its picker or a hex code; Default takes it back to the theme&apos;s.
 				</li>
 				<li>
@@ -120,14 +120,20 @@ export default function WritingPage() {
 			</p>
 			<p>
 				Drag the handles on a picture&apos;s sides to resize it. Point at it to show its toolbar, inside its top edge (on a touch
-				screen, tap the picture): place it on the left, in the center or on the right, add its alt text, crop it, or delete it. Emails
-				and your website keep it where you put it.
+				screen, tap the picture): place it on the left, in the center or on the right, round its corners, add its alt text, replace
+				it, crop it, duplicate it or delete it. Emails and your website keep it where you put it.
 			</p>
 			<FigureHelp
 				src="/help/writing/picture-toolbar.webp"
 				alt="A picture in the editor with its toolbar: align left, center and right, Alt and delete."
 				caption="A picture and its toolbar"
 			/>
+			<p>
+				Pictures are square. Corners rounds one, from square to round with the slider, or fully round with Round, whatever your
+				theme&apos;s corners. Replace swaps the picture for another from your computer or your library and keeps its place, its
+				width and its corners, so the layout around it stays as it was; its height follows the new picture&apos;s shape, and its
+				alt text starts empty, as it described the old one.
+			</p>
 			<p>
 				Crop opens the picture with a frame over it: drag its corners and sides to any shape, or pick Original, square, 16:9, 4:3
 				or 4:5 to keep the frame to that shape, then drag it where you want it. The cropped part is saved as a new image, so the
@@ -269,6 +275,21 @@ export default function WritingPage() {
 				alt="A heading dragged by its grip, over a box its size where it will land, the blocks under it making room."
 				caption="Dragging a block by its grip"
 			/>
+
+			<h2 id="duplicating-blocks">Duplicating blocks</h2>
+			<p>
+				Duplicate copies a block right under itself: a paragraph, a heading, a list, a picture, a button, a box or columns, with
+				everything in it. It&apos;s on the toolbars of pictures, buttons, boxes and columns, and on the bar that shows when you
+				click a block&apos;s grip. <kbd>⌘ D</kbd> (<kbd>Ctrl D</kbd> on Windows) duplicates the block the cursor is in.
+			</p>
+
+			<h2 id="undo">Undo and the phone view</h2>
+			<p>
+				The arrows in the bar at the top of the write step undo and redo your last changes, like <kbd>⌘ Z</kbd> and{" "}
+				<kbd>⌘ Shift Z</kbd> (<kbd>Ctrl Z</kbd> and <kbd>Ctrl Shift Z</kbd> on Windows). Beside them, the computer and phone
+				switch shows the issue at a phone&apos;s width, where columns stack as readers see them on their phones. The editor
+				opens at a computer&apos;s width each time.
+			</p>
 
 			<h2 id="deleting-blocks">Deleting blocks</h2>
 			<p>
