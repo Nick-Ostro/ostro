@@ -3,18 +3,20 @@
 import { useRef } from "react";
 import { createPortal } from "react-dom";
 import { NodeViewContent, NodeViewWrapper, ReactNodeViewRenderer } from "@tiptap/react";
-import { Copy, Ungroup } from "lucide-react";
+import { NodeSelection } from "@tiptap/pm/state";
+import { Copy, Trash2, Ungroup } from "lucide-react";
 import { ButtonFormat } from "@/components/MenuFormat";
 import { COLUMN_LAYOUTS, COLUMN_LAYOUT_LABELS, readColumnLayout } from "@/lib/columns";
 import { Columns, changeColumnsLayout, removeColumns } from "@/lib/editor-columns";
 import { duplicateBlockAt } from "@/lib/editor-duplicate";
+import { deleteBlock } from "@/lib/editor-undo-delete";
 import { useIsInside, useToolbarPlace } from "@/lib/use-block-toolbar";
 
 // Columns (lib/columns.js) with a toolbar above them while the cursor is in them: their layout, and a way to put their
 // blocks back one after another.
 export default function BlockColumns({ node, editor, getPos }) {
 	const toolbar = useRef(null);
-	const isActive = useIsInside(editor, getPos, node, toolbar, noop);
+	const isActive = useIsInside(editor, getPos, node, toolbar, noop, WHOLE);
 	const place = useToolbarPlace(editor, getPos, isActive, node);
 	const layout = readColumnLayout(node.attrs.layout);
 	const current = node.childCount === COLUMN_LAYOUTS[layout].length ? layout : node.childCount === 3 ? "1-1-1" : "1-1";
@@ -23,8 +25,11 @@ export default function BlockColumns({ node, editor, getPos }) {
 		const pos = getPos();
 		if (typeof pos !== "number") return;
 		const tr = change(editor.state, pos);
-		if (tr) editor.view.dispatch(tr);
-		editor.commands.focus();
+		if (!tr) return;
+		// A new layout keeps the columns selected, and their bar open.
+		if (tr.doc.nodeAt(pos)?.type.name === "columns" && !(tr.selection instanceof NodeSelection)) tr.setSelection(NodeSelection.create(tr.doc, pos));
+		editor.view.dispatch(tr);
+		editor.view.focus();
 	}
 
 	return (
@@ -54,6 +59,15 @@ export default function BlockColumns({ node, editor, getPos }) {
 						<ButtonFormat label="Remove the columns, keep their content" onClick={() => run(removeColumns)}>
 							<Ungroup />
 						</ButtonFormat>
+						<ButtonFormat
+							label="Delete columns"
+							onClick={() => {
+								const pos = getPos();
+								if (typeof pos === "number") deleteBlock(editor, pos);
+							}}
+						>
+							<Trash2 />
+						</ButtonFormat>
 					</div>,
 					place.container
 				)}
@@ -63,6 +77,9 @@ export default function BlockColumns({ node, editor, getPos }) {
 }
 
 function noop() {}
+
+// The bar shows for the columns selected by their grip, not while writing in them.
+const WHOLE = { isWhole: true };
 
 // The layout's columns as rounded bars as wide as their shares, in a 24 by 24 box like Lucide's icons.
 function IconColumns({ shares }) {

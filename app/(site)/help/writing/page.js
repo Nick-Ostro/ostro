@@ -213,10 +213,10 @@ export default function WritingPage() {
 			<h2 id="columns">Columns</h2>
 			<p>
 				Type <kbd>/</kbd> and pick Columns to put blocks side by side, like two pictures in a row or a picture beside its text.
-				Each column holds headings, text, pictures, buttons and boxes: click in one and press <kbd>/</kbd> to add a block. With
-				the cursor in the columns, the bar above them sets their layout: two equal, narrow and wide, wide and narrow, or three
-				equal. Going from three to two moves the third column&apos;s blocks to the end of the second, and Remove the columns, at
-				the end of the bar, puts every block back one under another.
+				Each column holds headings, text, pictures, buttons and boxes: click in one and press <kbd>/</kbd> to add a block. Click
+				the grip to the left of the columns for their bar: their layout, two equal, narrow and wide, wide and narrow, or three
+				equal, then Duplicate, Remove the columns and Delete. Going from three to two moves the third column&apos;s blocks to the end of the second, and Remove the columns, at
+				the bar, puts every block back one under another.
 			</p>
 			<p>
 				On a phone, in an email and on your website, the columns stack: the first on top, then the next. A picture fills its

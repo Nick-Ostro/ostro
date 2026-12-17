@@ -8,8 +8,9 @@ import { Copy, Trash2 } from "lucide-react";
 import { ButtonFormat } from "@/components/MenuFormat";
 import { deleteBlock } from "@/lib/editor-undo-delete";
 
-// Pictures and buttons have toolbars of their own (components/MenuImage.jsx, components/MenuButton.jsx).
-const OWN_TOOLBARS = new Set(["image", "button"]);
+// Pictures, buttons and columns have toolbars of their own (components/MenuImage.jsx, components/MenuButton.jsx,
+// components/BlockColumns.jsx).
+const OWN_TOOLBARS = new Set(["image", "button", "columns"]);
 
 // A block selected whole, as a click on its grip selects it (lib/editor-block-handle.js): a small bar above its left
 // edge to duplicate it or delete it.
