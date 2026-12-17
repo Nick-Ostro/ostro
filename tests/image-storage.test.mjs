@@ -17,6 +17,8 @@ const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 test("new images go to S3 when its bucket is set, else to Vercel Blob, else uploads are off", () => {
 	assert.equal(getImageStorage({ ...S3, BLOB_READ_WRITE_TOKEN: "blob" }), "s3");
 	assert.equal(getImageStorage({ BLOB_READ_WRITE_TOKEN: "blob" }), "blob");
+	assert.equal(getImageStorage({ BLOB_STORE_ID: "store_abc" }), "blob", "a store connected the newer way, with OIDC");
+	assert.equal(getImageStorageProblem({ BLOB_STORE_ID: "store_abc" }), null);
 	assert.equal(getImageStorage({}), null);
 	assert.equal(getImageStorageProblem(S3), null);
 	assert.equal(getImageStorageProblem({ BLOB_READ_WRITE_TOKEN: "blob" }), null);
