@@ -4,6 +4,7 @@ import FigureHelp from "@/components/FigureHelp";
 import LinkApp from "@/components/LinkApp";
 import { isCloud } from "@/lib/config";
 import { MAX_AUTHORS } from "@/lib/author-rules";
+import { BOX_LIMITS } from "@/lib/callouts";
 import { formatNumber } from "@/lib/format";
 import { getHelpHref, getHelpPageMetadata } from "@/lib/help";
 import { MAX_PRINTED_TEXT } from "@/lib/plain-values";
@@ -127,8 +128,9 @@ export default function WritingPage() {
 				caption="A picture and its toolbar"
 			/>
 			<p>
-				Crop opens the picture to drag and zoom: keep its own shape, or pick square, 16:9, 4:3 or 4:5. The cropped part is saved as
-				a new image, so the issues that already show the whole picture keep it.
+				Crop opens the picture with a frame over it: drag its corners and sides to any shape, or pick Original, square, 16:9, 4:3
+				or 4:5 to keep the frame to that shape, then drag it where you want it. The cropped part is saved as a new image, so the
+				issues that already show the whole picture keep it.
 			</p>
 			<p>
 				Alt text describes the picture in a few words, for readers who can&apos;t see it, inboxes that block images and search
@@ -168,7 +170,9 @@ export default function WritingPage() {
 				that reads on it, and its corners, in your emails and on your website. Change them in{" "}
 				<LinkApp href="/newsletters/design">Design</LinkApp>, and every button follows. To give one button its own colors, use the bar
 				above it: Button color and Text color, each with your theme&apos;s colors first and Default to go back. A button with its own
-				colors keeps them in readers&apos; dark mode. A button needs its text and its link before the
+				colors keeps them in readers&apos; dark mode. The same bar sets its size, from Small to Extra large, and its corners, from
+				square to round ends, with Default for your theme&apos;s. For a button on two lines, press <kbd>Shift Enter</kbd> where
+				the second line starts. A button needs its text and its link before the
 				issue can go out: a <Link href={getHelpHref("writing", "problems")}>red dot</Link> beside it says which is missing once
 				you move on, and so does the review step.
 			</p>
@@ -176,9 +180,16 @@ export default function WritingPage() {
 			<h2 id="boxes">Boxes</h2>
 			<p>
 				Type <kbd>/</kbd> and pick Box to set part of an issue apart, like a deal, a sponsor or a tip: what you write in it sits on
-				a background, gray at first. Point at a box and click the color in its corner to pick another: your theme&apos;s color, for
-				what readers shouldn&apos;t miss, or yellow, green, blue or pink. The text in it changes to stay easy to read, and Remove
-				the box, in the same menu, keeps what&apos;s in it.
+				a background, gray at first. A box holds as many blocks as you like: headings, text, pictures, buttons. Press{" "}
+				<kbd>Enter</kbd> for a new line in it and <kbd>/</kbd> for a block, click + in its bar to add one at its end, or drag a
+				block into it by its grip. Pressing <kbd>Enter</kbd> on an empty line at its end takes you out of the box.
+			</p>
+			<p>
+				With the cursor in a box, a bar above it styles it. Style picks one of its colors: your theme&apos;s, for what readers
+				shouldn&apos;t miss, or yellow, green, blue or pink, with text that changes to stay easy to read. Background and Text color
+				take any color instead, Padding and Corners a size in pixels, and Border a thin line in any color, from 1 to{" "}
+				{BOX_LIMITS.borderWidth} pixels wide. Default goes back to your theme&apos;s. Remove the box, at the end of the bar, keeps
+				what&apos;s in it.
 			</p>
 			<FigureHelp
 				src="/help/writing/box.webp"
@@ -186,10 +197,10 @@ export default function WritingPage() {
 				caption="A box and its colors"
 			/>
 			<p>
-				A box keeps its color&apos;s name, so it follows your newsletter&apos;s{" "}
+				A box in one of the Style colors keeps its color&apos;s name, so it follows your newsletter&apos;s{" "}
 				<Link href={getHelpHref("design", "customize")}>theme</Link>: change it in{" "}
 				<LinkApp href="/newsletters/design">Design</LinkApp> and every box takes its colors, readers in dark mode get them darker,
-				and an issue you duplicate keeps its boxes as they are.
+				and an issue you duplicate keeps its boxes as they are. A box in colors you picked keeps them, in dark mode too.
 			</p>
 
 			<h2 id="html">HTML blocks</h2>
@@ -233,7 +244,7 @@ export default function WritingPage() {
 				it to move the block: it lifts from its place, and a box its size shows where it lands, the blocks around gliding aside to
 				make room. Near
 				the top or the bottom of the screen the page scrolls, and so does your trackpad or mouse wheel, so a block can go anywhere in
-				the issue. It lands between blocks, never inside a section, which moves as one block. Escape puts it back. Click the grip to
+				the issue. It lands between blocks, or among a box&apos;s blocks when you hold it well inside the box, never inside a section, which moves as one block. Escape puts it back. Click the grip to
 				select the block. From the keyboard,{" "}
 				<kbd>⌘ Shift ↑</kbd> and{" "}
 				<kbd>⌘ Shift ↓</kbd> (<kbd>Ctrl</kbd> instead of <kbd>⌘</kbd> on Windows) move the block the cursor is in. Moves undo like any

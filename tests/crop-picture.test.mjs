@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CROP_SHAPES, clampCropArea, getCroppedType, getCroppedWidth } from "../lib/crop-picture.js";
+import { CROP_SHAPES, clampCropArea, getCroppedType, getCroppedWidth, toPixelArea } from "../lib/crop-picture.js";
 
 test("a crop stays inside the picture, in whole pixels", () => {
 	const natural = { width: 1200, height: 800 };
@@ -20,6 +20,11 @@ test("JPEGs stay JPEG and the rest become PNG, and the shapes start with the pic
 	assert.equal(getCroppedType("https://example.com/a/photo.JPEG?x=1"), "image/jpeg");
 	assert.equal(getCroppedType("https://example.com/a/logo.png"), "image/png");
 	assert.equal(getCroppedType("https://example.com/a/funny.gif"), "image/png");
-	assert.deepEqual(CROP_SHAPES[0], { value: "original", label: "Original", aspect: null });
-	assert.ok(CROP_SHAPES.slice(1).every(({ aspect }) => aspect > 0));
+	assert.deepEqual(CROP_SHAPES.slice(0, 2).map(({ value, aspect }) => [value, aspect]), [["free", null], ["original", null]]);
+	assert.ok(CROP_SHAPES.slice(2).every(({ aspect }) => aspect > 0));
+});
+
+test("a crop drawn with the handles, in shares of the picture, is read in its own pixels", () => {
+	assert.deepEqual(toPixelArea({ unit: "%", x: 10, y: 25, width: 50, height: 50 }, { width: 1000, height: 600 }), { x: 100, y: 150, width: 500, height: 300 });
+	assert.deepEqual(toPixelArea({ unit: "%", x: 90, y: 90, width: 30, height: 30 }, { width: 100, height: 100 }), { x: 90, y: 90, width: 10, height: 10 });
 });

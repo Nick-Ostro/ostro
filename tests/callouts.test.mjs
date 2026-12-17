@@ -69,3 +69,33 @@ test("emails paint a box in the theme's color like its buttons, and tints with t
 	assert.match(html, /\.email-box-yellow \{ background: #[0-9a-f]{6} !important; \}/);
 	assert.ok(!html.includes("data-box-color"));
 });
+
+test("a box keeps any colors, padding, corners and border of its own, checked, in the issue, the email and on the website", () => {
+	const stored =
+		'<div data-callout="" data-color="blue" data-bg="#112233" data-fg="#ffffff" data-padding="12" data-radius="0" data-border="#ff0000" data-border-width="2"><p>Hi</p></div>';
+	assert.equal(cleanRichHtml(stored), stored);
+	assert.equal(
+		cleanRichHtml('<div data-callout="" data-bg="red" data-padding="99" data-radius="41" data-border-width="3" data-fg="#fff;x:y"><p>Hi</p></div>'),
+		'<div data-callout=""><p>Hi</p></div>',
+		"what isn't a color or a size in range, and a width with no border, go"
+	);
+
+	const { html } = renderEmail({ format: "rich", html: stored, newsletter: { name: "Field notes" } });
+	assert.match(html, /<div class="email-box-own" style="margin:24px 0;padding:12px 12px 0px;border-radius:0px;background:#112233;color:#ffffff;border:2px solid #ff0000;">/);
+	assert.ok(html.includes(".body .email-box-own h1"), "what's in it takes its text color");
+	assert.ok(!html.includes("data-box-styles"));
+	assert.ok(!/\.email-box-own \{[^}]*!important/.test(html), "and keeps its colors in dark mode");
+
+	const lightOnly = renderEmail({ format: "rich", html: '<div data-callout="" data-bg="#fef3c7"><p>Hi</p></div>', newsletter: { name: "Field notes" } });
+	assert.match(lightOnly.html, /background:#fef3c7;color:#[0-9a-f]{6};/, "its own background keeps the light theme's text");
+
+	assert.equal(
+		sanitizeIssueHtml(stored),
+		'<div data-callout="" data-color="blue" data-bg="#112233" data-fg="#ffffff" data-padding="12" data-radius="0" data-border="#ff0000" data-border-width="2" style="--box-own-background:#112233;--box-own-text:#ffffff;--box-padding:12px;--box-radius:0px;--box-border:2px solid #ff0000"><p>Hi</p></div>'
+	);
+	assert.equal(
+		sanitizeIssueHtml('<div data-callout="" data-bg="url(x)" data-border="#000000" data-border-width="9" style="background:red"><p>Hi</p></div>'),
+		'<div data-callout="" data-border="#000000" data-border-width="1" style="--box-border:1px solid #000000"><p>Hi</p></div>'
+	);
+	assert.equal(sanitizeIssueHtml('<div data-padding="4" data-border="#000000"><p>Hi</p></div>'), "<div><p>Hi</p></div>");
+});

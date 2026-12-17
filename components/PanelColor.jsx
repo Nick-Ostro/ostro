@@ -19,7 +19,7 @@ export function getPanelColors(newsletter) {
 
 // A color picked in a toolbar, in place of its buttons: the swatches, the system's picker and a hex code, and a way back
 // to the theme's color. value: the color now, or null for the theme's. onChange(color or null) applies it at once.
-export default function PanelColor({ label, value, colors, onChange, onClose }) {
+export default function PanelColor({ label, value, colors, onChange, onClose, resetLabel = "Default" }) {
 	const [text, setText] = useState(null);
 
 	function commit() {
@@ -74,7 +74,7 @@ export default function PanelColor({ label, value, colors, onChange, onClose }) 
 					value === null && "bg-accent text-foreground"
 				)}
 			>
-				Default
+				{resetLabel}
 			</button>
 		</div>
 	);

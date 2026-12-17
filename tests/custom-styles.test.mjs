@@ -7,6 +7,7 @@ import { getEmailButtonHtml } from "../lib/buttons.js";
 import { cleanRichHtml } from "../lib/clean-html.js";
 import { getEmailTextSize, inlineCustomStyles } from "../lib/custom-styles.js";
 import { ButtonBlock } from "../lib/editor-button.js";
+import { Callout, getBoxVariables } from "../lib/editor-callout.js";
 import { TextColor, TextSize } from "../lib/editor-text-style.js";
 import { renderEmailBody } from "../lib/render-email.js";
 import { sanitizeIssueHtml } from "../lib/safe-html.js";
@@ -98,4 +99,72 @@ test("the editor reads and writes them as the issue keeps them", () => {
 	const [buttonRule] = schema.nodes.button.spec.parseDOM;
 	const read = buttonRule.getAttrs(element({ "data-bg": "#ABCDEF", "data-fg": "white" }));
 	assert.deepEqual([read.background, read.text ?? null], ["#abcdef", null], "a color that isn't hex keeps the theme's");
+});
+
+test("a button keeps its size, its corners and a second line, in the issue, the email and on the website", async () => {
+	const { readButtonRadius } = await import("../lib/buttons.js");
+	assert.equal(readButtonRadius("full"), "full");
+	assert.equal(readButtonRadius("12"), "12");
+	assert.equal(readButtonRadius("07"), "7");
+	for (const value of ["41", "999", "-1", "1.5", "12px", "", null]) assert.equal(readButtonRadius(value), null, String(value));
+
+	const stored = '<div data-button="" data-size="large" data-radius="full"><a href="https://example.com">Book<br>a table</a></div>';
+	assert.equal(cleanRichHtml(stored), stored);
+	assert.equal(
+		cleanRichHtml('<div data-button="" data-radius="99" data-size="huge"><a href="https://example.com">Go</a></div>'),
+		'<div data-button=""><a href="https://example.com">Go</a></div>'
+	);
+
+	const body = renderEmailBody({ format: "rich", html: stored, theme: THEME });
+	assert.match(body, /border-radius:999px;/);
+	assert.match(body, /padding:14px 30px;[^"]*font-size:19px;[^"]*line-height:24px;/);
+	assert.match(body, />Book<br>a table<\/a>/);
+	const square = renderEmailBody({ format: "rich", html: '<div data-button="" data-radius="0"><a href="https://example.com">Go</a></div>', theme: THEME });
+	assert.match(square, /border-radius:0px;/);
+	const themed = renderEmailBody({ format: "rich", html: '<div data-button=""><a href="https://example.com">Go</a></div>', theme: THEME });
+	assert.match(themed, new RegExp(`border-radius:${THEME.radius.button}px;`), "without its own, the theme's corners");
+	assert.match(themed, /padding:12px 24px;/);
+
+	assert.equal(
+		sanitizeIssueHtml('<div data-button="" data-size="small" data-radius="8"><a href="https://example.com">Go</a></div>'),
+		'<div data-button="" data-size="small" data-radius="8" style="--button-radius:8px"><a href="https://example.com">Go</a></div>'
+	);
+	assert.equal(
+		sanitizeIssueHtml('<div data-button="" data-size="big" data-radius="full;color:red"><a href="https://example.com">Go</a></div>'),
+		'<div data-button=""><a href="https://example.com">Go</a></div>'
+	);
+});
+
+test("in the editor, a button keeps its size and corners, and its text takes a line break", () => {
+	const schema = getSchema([StarterKit, ButtonBlock]);
+	const button = schema.node("button", { href: "https://example.com", size: "xlarge", radius: "full" }, [
+		schema.text("Book"),
+		schema.nodes.hardBreak.create(),
+		schema.text("a table"),
+	]);
+	button.check();
+	assert.deepEqual(schema.nodes.button.spec.toDOM(button)[1], { "data-button": "", "data-size": "xlarge", "data-radius": "full" });
+	assert.equal(schema.nodes.button.allowsMarkType(schema.marks.bold), false, "still no formatting");
+});
+
+test("in the editor, a box keeps its own styles, and draws them as the website does", () => {
+	const schema = getSchema([StarterKit, Callout]);
+	const attrs = { color: "blue", background: "#112233", text: null, padding: 8, radius: 0, border: "#ff0000", borderWidth: 3 };
+	const box = schema.node("callout", attrs, [schema.node("paragraph", null, [schema.text("Hi")])]);
+	assert.deepEqual(schema.nodes.callout.spec.toDOM(box)[1], {
+		"data-callout": "",
+		"data-color": "blue",
+		"data-bg": "#112233",
+		"data-padding": "8",
+		"data-radius": "0",
+		"data-border": "#ff0000",
+		"data-border-width": "3",
+	});
+	assert.deepEqual(getBoxVariables(attrs), {
+		"--box-own-background": "#112233",
+		"--box-padding": "8px",
+		"--box-radius": "0px",
+		"--box-border": "3px solid #ff0000",
+	});
+	assert.deepEqual(getBoxVariables({ padding: 999, border: null, borderWidth: 2 }), {});
 });

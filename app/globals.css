@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "./vendor/shadcn-tailwind.css";
+@import "react-image-crop/dist/ReactCrop.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -853,9 +854,24 @@ html:has([data-campaign-steps], [data-automation-canvas]):not(:has([data-sidebar
   }
   & [data-callout] {
     margin: 2em 0;
-    padding: 1.5rem;
-    border-radius: var(--theme-box-radius, 1rem);
-    background: var(--box-background, var(--muted));
+    padding: var(--box-padding, 1.5rem);
+    border: var(--box-border, 0);
+    border-radius: var(--box-radius, var(--theme-box-radius, 1rem));
+    background: var(--box-own-background, var(--box-background, var(--muted)));
+  }
+  /* A box in colors of its own (lib/callouts.js) keeps them in dark mode, with the light theme's text on a background
+     of its own, and what's in it takes its text color, as in a box in the theme's color. */
+  & [data-callout][data-bg],
+  & [data-callout][data-fg] {
+    --foreground: var(--box-own-text, var(--theme-light-text, #0a0a0a));
+    --theme-link: currentColor;
+    --theme-link-decoration: color-mix(in oklab, currentColor 45%, transparent);
+    --muted-foreground: color-mix(in oklab, var(--foreground) 80%, transparent);
+    --border: color-mix(in oklab, var(--foreground) 35%, transparent);
+    color: var(--foreground);
+  }
+  & [data-callout][data-fg]:not([data-bg]) {
+    --foreground: var(--box-own-text);
   }
   /* A box in the theme's color is a button's: what's in it takes its text color, and its buttons the colors swapped. */
   & [data-callout][data-color="theme"] {
@@ -897,8 +913,8 @@ html:has([data-campaign-steps], [data-automation-canvas]):not(:has([data-sidebar
     display: inline-block;
     max-width: 100%;
     padding: 0.75rem 1.5rem;
-    border-radius: var(--radius);
-    /* Colors its writer chose (lib/buttons.js), else the theme's. */
+    /* Corners and colors its writer chose (lib/buttons.js), else the theme's. */
+    border-radius: var(--button-radius, var(--radius));
     background: var(--button-bg, var(--primary));
     color: var(--button-fg, var(--primary-foreground));
     font-size: 1rem;
@@ -910,6 +926,24 @@ html:has([data-campaign-steps], [data-automation-canvas]):not(:has([data-sidebar
     transition:
       background-color 150ms ease-out,
       scale 150ms ease-out;
+  }
+  & [data-button][data-size="small"] > a,
+  &.tiptap [data-button][data-size="small"] > span {
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+    line-height: 1.125rem;
+  }
+  & [data-button][data-size="large"] > a,
+  &.tiptap [data-button][data-size="large"] > span {
+    padding: 0.875rem 1.875rem;
+    font-size: 1.1875rem;
+    line-height: 1.5rem;
+  }
+  & [data-button][data-size="xlarge"] > a,
+  &.tiptap [data-button][data-size="xlarge"] > span {
+    padding: 1rem 2.25rem;
+    font-size: 1.375rem;
+    line-height: 1.75rem;
   }
   & [data-button] > a:hover {
     background: color-mix(in oklab, var(--button-bg, var(--primary)) 80%, transparent);

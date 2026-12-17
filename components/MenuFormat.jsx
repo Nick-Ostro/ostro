@@ -7,7 +7,6 @@ import { NodeSelection } from "@tiptap/pm/state";
 import {
 	ALargeSmall,
 	ArrowLeft,
-	Baseline,
 	Bold,
 	CornerDownLeft,
 	Heading1,
@@ -21,6 +20,7 @@ import {
 	Unlink,
 } from "lucide-react";
 import { isInSection } from "@/components/BlockSection";
+import IconTextColor from "@/components/IconTextColor";
 import PanelColor, { getPanelColors } from "@/components/PanelColor";
 import { TEXT_SIZE_LABELS } from "@/lib/custom-styles";
 import { findButton } from "@/lib/editor-button";
@@ -185,7 +185,7 @@ export default function MenuFormat({ editor, isEditingLink, onEditLink, newslett
 							<Link />
 						</ButtonFormat>
 						<ButtonFormat label="Text color" isActive={Boolean(state.color)} onClick={() => setPanel("color")}>
-							<Baseline style={state.color ? { color: state.color } : undefined} />
+							<IconTextColor color={state.color} />
 						</ButtonFormat>
 						<ButtonFormat label="Text size" isActive={state.size !== "normal"} onClick={() => setPanel("size")}>
 							<ALargeSmall />

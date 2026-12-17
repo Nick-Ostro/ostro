@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Schema } from "@tiptap/pm/model";
 import { EditorState, NodeSelection, TextSelection } from "@tiptap/pm/state";
-import { findDropIndex, moveBlock, moveBlockTo } from "../lib/editor-move-block.js";
+import { findDropIndex, getBoxChildStart, moveBlock, moveBlockIntoBox, moveBlockTo } from "../lib/editor-move-block.js";
 
 // The editor's blocks, reduced to what moving them needs.
 const schema = new Schema({
@@ -11,6 +11,7 @@ const schema = new Schema({
 		paragraph: { group: "block", content: "text*", toDOM: () => ["p", 0] },
 		image: { group: "block", atom: true, attrs: { src: { default: "" } }, toDOM: (node) => ["img", node.attrs] },
 		section: { group: "block", content: "(paragraph | image)+", toDOM: () => ["section", 0] },
+		callout: { group: "block", content: "block+", toDOM: () => ["div", 0] },
 		text: {},
 	},
 });
@@ -96,4 +97,46 @@ test("a section moves as one block, and a block dragged next to one lands beside
 	const moved = state.apply(moveBlockTo(state, 1, 0));
 	assert.deepEqual(names(moved), ["[in onein two]", "one", "two"]);
 	assert.equal(moved.selection.node.type.name, "section", "with its blocks, still selected");
+});
+
+test("a block dragged into a box lands among its blocks, from above it or below it, and stays selected", () => {
+	const box = () => schema.node("callout", null, [paragraph("in one"), paragraph("in two")]);
+	const doc = schema.node("doc", null, [paragraph("above"), box(), schema.node("image", { src: "a.png" })]);
+	const state = EditorState.create({ doc });
+	const contents = (current) => {
+		const names = [];
+		let found = null;
+		current.doc.forEach((node) => {
+			if (node.type.name === "callout") found = node;
+		});
+		found.forEach((node) => names.push(node.type.name === "image" ? "image" : node.textContent));
+		return names;
+	};
+
+	const fromAbove = state.apply(moveBlockIntoBox(state, 0, 1, 1));
+	assert.equal(fromAbove.doc.childCount, 2);
+	assert.deepEqual(contents(fromAbove), ["in one", "above", "in two"]);
+	assert.ok(fromAbove.selection instanceof NodeSelection);
+	assert.equal(fromAbove.selection.node.textContent, "above");
+
+	const fromBelow = state.apply(moveBlockIntoBox(state, 2, 1, 2));
+	assert.deepEqual(contents(fromBelow), ["in one", "in two", "image"]);
+	assert.equal(fromBelow.selection.node.type.name, "image");
+
+	assert.equal(getBoxChildStart(doc, 1, 0), doc.child(0).nodeSize + 1);
+});
+
+test("a box, a section or a block that isn't one doesn't take a drop into a box", () => {
+	const doc = schema.node("doc", null, [
+		schema.node("callout", null, [paragraph("a")]),
+		schema.node("callout", null, [paragraph("b")]),
+		schema.node("section", null, [paragraph("c")]),
+		paragraph("d"),
+	]);
+	const state = EditorState.create({ doc });
+	assert.equal(moveBlockIntoBox(state, 0, 1, 0), null, "a box into a box");
+	assert.equal(moveBlockIntoBox(state, 2, 1, 0), null, "a section into a box");
+	assert.equal(moveBlockIntoBox(state, 3, 2, 0), null, "into a section");
+	assert.equal(moveBlockIntoBox(state, 3, 3, 0), null, "into itself");
+	assert.equal(moveBlockIntoBox(state, 3, 0, 5), null, "past the box's end");
 });
