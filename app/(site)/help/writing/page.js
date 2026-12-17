@@ -81,10 +81,12 @@ export default function WritingPage() {
 			<h2 id="editor">The editor</h2>
 			<ul>
 				<li>
-					<strong>Formatting</strong>: select text to get bold, italic, strikethrough, a link, two heading sizes and a quote.
+					<strong>Formatting</strong>: select text to get bold, italic, strikethrough, a link, a text color, a text size (small,
+					normal, large or extra large), three heading levels and a quote. The text color offers your newsletter&apos;s own colors
+					first, a few others, and any color with its picker or a hex code; Default takes it back to the theme&apos;s.
 				</li>
 				<li>
-					<strong>Slash commands</strong>: type <kbd>/</kbd> on an empty line for text, three heading sizes, bulleted and numbered
+					<strong>Slash commands</strong>: type <kbd>/</kbd> on an empty line for text, a heading, bulleted and numbered
 					lists, a quote, a divider, a picture, a <Link href={getHelpHref("writing", "videos")}>video</Link>, a{" "}
 					<Link href={getHelpHref("writing", "buttons")}>button</Link>, a{" "}
 					<Link href={getHelpHref("writing", "boxes")}>box</Link>, which sets blocks apart on a background, or <Link href={getHelpHref("writing", "html")}>your own HTML</Link>. Under them,
@@ -104,7 +106,7 @@ export default function WritingPage() {
 			</ul>
 			<FigureHelp
 				src="/help/writing/slash-menu.webp"
-				alt="The slash menu under a paragraph: text, three headings, bullets, numbers, a quote, a divider, an image, a video, a button, a box and HTML, then a section and the contact fields, with Add a field."
+				alt="The slash menu under a paragraph: text, a heading, bullets, numbers, a quote, a divider, an image, a video, a button, a box and HTML, then a section and the contact fields, with Add a field."
 				caption="The slash menu"
 			/>
 
@@ -116,14 +118,18 @@ export default function WritingPage() {
 			</p>
 			<p>
 				Drag the handles on a picture&apos;s sides to resize it. Point at it to show its toolbar, inside its top edge (on a touch
-				screen, tap the picture): place it on the left, in the center or on the right, add its alt text, or delete it. Emails and your
-				website keep it where you put it.
+				screen, tap the picture): place it on the left, in the center or on the right, add its alt text, crop it, or delete it. Emails
+				and your website keep it where you put it.
 			</p>
 			<FigureHelp
 				src="/help/writing/picture-toolbar.webp"
 				alt="A picture in the editor with its toolbar: align left, center and right, Alt and delete."
 				caption="A picture and its toolbar"
 			/>
+			<p>
+				Crop opens the picture to drag and zoom: keep its own shape, or pick square, 16:9, 4:3 or 4:5. The cropped part is saved as
+				a new image, so the issues that already show the whole picture keep it.
+			</p>
 			<p>
 				Alt text describes the picture in a few words, for readers who can&apos;t see it, inboxes that block images and search
 				engines reading your website. Click Alt and type it: it saves as you type, and <kbd>Enter</kbd> closes it. The Alt button
@@ -160,7 +166,9 @@ export default function WritingPage() {
 			<p>
 				Buttons take your newsletter&apos;s <Link href={getHelpHref("design", "customize")}>theme</Link>: its accent color, with text
 				that reads on it, and its corners, in your emails and on your website. Change them in{" "}
-				<LinkApp href="/newsletters/design">Design</LinkApp>, and every button follows. A button needs its text and its link before the
+				<LinkApp href="/newsletters/design">Design</LinkApp>, and every button follows. To give one button its own colors, use the bar
+				above it: Button color and Text color, each with your theme&apos;s colors first and Default to go back. A button with its own
+				colors keeps them in readers&apos; dark mode. A button needs its text and its link before the
 				issue can go out: a <Link href={getHelpHref("writing", "problems")}>red dot</Link> beside it says which is missing once
 				you move on, and so does the review step.
 			</p>

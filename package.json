@@ -52,6 +52,7 @@
     "radix-ui": "^1.6.7",
     "react": "19.2.9",
     "react-dom": "19.2.9",
+    "react-easy-crop": "6.2.5",
     "react-hot-toast": "^2.6.1",
     "react-remove-scroll": "^2.7.2",
     "sanitize-html": "^2.18.1",

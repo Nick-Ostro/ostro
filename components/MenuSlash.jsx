@@ -8,9 +8,7 @@ import { ReactRenderer } from "@tiptap/react";
 import Suggestion from "@tiptap/suggestion";
 import {
 	CodeXml,
-	Heading1,
-	Heading2,
-	Heading3,
+	Heading,
 	ImagePlus,
 	List,
 	ListOrdered,
@@ -489,9 +487,8 @@ function toFieldItem({ key, label, type }) {
 // tile's shorter name.
 const SLASH_ITEMS = [
 	{ title: "Text", keywords: "paragraph", icon: Pilcrow, run: (chain) => chain.setParagraph() },
-	{ title: "Heading 1", keywords: "title h1 big", icon: Heading1, run: (chain) => chain.setHeading({ level: 1 }) },
-	{ title: "Heading 2", keywords: "subtitle h2", icon: Heading2, run: (chain) => chain.setHeading({ level: 2 }) },
-	{ title: "Heading 3", keywords: "h3 small", icon: Heading3, run: (chain) => chain.setHeading({ level: 3 }) },
+	// One heading: its size, H1 to H3, switches in the text toolbar (components/MenuFormat.jsx).
+	{ title: "Heading", keywords: "title subtitle h1 h2 h3", icon: Heading, run: (chain) => chain.setHeading({ level: 1 }) },
 	{ title: "Bulleted list", tile: "Bullets", keywords: "ul unordered", icon: List, run: (chain) => chain.toggleBulletList() },
 	{ title: "Numbered list", tile: "Numbers", keywords: "ol ordered", icon: ListOrdered, run: (chain) => chain.toggleOrderedList() },
 	{ title: "Quote", keywords: "blockquote", icon: TextQuote, run: (chain) => chain.setBlockquote() },

@@ -4,9 +4,12 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useEditorState } from "@tiptap/react";
 import { NodeSelection } from "@tiptap/pm/state";
-import { AlignCenter, AlignLeft, AlignRight, CornerDownLeft, Trash2 } from "lucide-react";
+import { AlignCenter, AlignLeft, AlignRight, CornerDownLeft, Crop, Trash2 } from "lucide-react";
+import DialogCropPicture from "@/components/DialogCropPicture";
 import { ButtonFormat } from "@/components/MenuFormat";
+import { getCroppedWidth } from "@/lib/crop-picture";
 import { deleteBlock } from "@/lib/editor-undo-delete";
+import { getDisplaySize } from "@/lib/upload-image";
 
 // A toolbar for the picture under the pointer, or the selected one on touch screens and from the keyboard: where it
 // sits in the column (lib/editor-image.js), its alt text and a way to remove it. It sits inside the picture's top edge,
@@ -17,6 +20,8 @@ export default function MenuImage({ editor }) {
 	const [isEditingAlt, setIsEditingAlt] = useState(false);
 	const [isFocusInside, setIsFocusInside] = useState(false);
 	const [isDragging, setIsDragging] = useState(false);
+	// The picture being cropped: its src and width, which the cropped one replaces wherever it is by then.
+	const [cropping, setCropping] = useState(null);
 	const menuRef = useRef(null);
 	const target = useEditorState({ editor, selector: ({ editor: current }) => getTarget(current, hovered, isFocusInside) });
 	const image = target && !isDragging ? editor.view.nodeDOM(target.pos) : null;
@@ -64,7 +69,10 @@ export default function MenuImage({ editor }) {
 		};
 	}, [editor, image, isEditingAlt]);
 
-	if (!container || !image) return null;
+	const dialog = (
+		<DialogCropPicture picture={cropping} onClose={() => setCropping(null)} onCropped={(cropped) => replacePicture(editor, cropping, cropped)} />
+	);
+	if (!container || !image) return dialog;
 
 	function setAlign(align) {
 		editor.chain().focus().setNodeSelection(target.pos).updateAttributes("image", { align }).run();
@@ -91,62 +99,91 @@ export default function MenuImage({ editor }) {
 		setHovered(null);
 	}
 
-	return createPortal(
-		<div
-			ref={menuRef}
-			onPointerLeave={(event) => !isInside(editor.view.dom, event.relatedTarget) && setHovered(null)}
-			onFocus={() => setIsFocusInside(true)}
-			onBlur={(event) => !isInside(event.currentTarget, event.relatedTarget) && setIsFocusInside(false)}
-			className="absolute top-0 left-0 z-20 animate-in duration-150 fade-in-0"
-		>
-			<div className="flex items-center gap-0.5 rounded-xl border bg-popover p-1 text-popover-foreground shadow-lg">
-				{isEditingAlt ? (
-					<form
-						onSubmit={(event) => {
-							event.preventDefault();
-							finishAlt();
-						}}
-						onMouseDown={(event) => event.target instanceof HTMLInputElement || event.preventDefault()}
-						className="flex items-center gap-0.5"
-					>
-						<span className="pl-2 text-xs font-semibold text-muted-foreground">Alt</span>
-						<input
-							name="alt"
-							type="text"
-							autoFocus
-							defaultValue={target.alt}
-							placeholder="Describe this picture"
-							aria-label="Alt text"
-							onChange={changeAlt}
-							onKeyDown={(event) => event.key === "Escape" && finishAlt()}
-							onBlur={() => setIsEditingAlt(false)}
-							className="h-8 w-56 bg-transparent px-2 text-sm outline-none placeholder:text-muted-foreground"
-						/>
-						<ButtonFormat label="Done" type="submit">
-							<CornerDownLeft />
-						</ButtonFormat>
-					</form>
-				) : (
-					// Clicks keep the editor's focus, and its selection, as the format menu's do.
-					<div onMouseDown={(event) => event.preventDefault()} className="flex items-center gap-0.5">
-						{ALIGNMENTS.map(({ value, label, icon: Icon }) => (
-							<ButtonFormat key={value} label={label} isActive={target.align === value} onClick={() => setAlign(value)}>
-								<Icon />
-							</ButtonFormat>
-						))}
-						<span aria-hidden className="mx-0.5 h-5 w-px bg-border" />
-						<ButtonFormat label={target.alt ? `Alt text: ${target.alt}` : "Add alt text"} isActive={Boolean(target.alt)} onClick={editAlt}>
-							<span className="text-xs font-semibold">Alt</span>
-						</ButtonFormat>
-						<ButtonFormat label="Delete image" onClick={remove}>
-							<Trash2 />
-						</ButtonFormat>
+	function crop() {
+		const node = editor.state.doc.nodeAt(target.pos);
+		if (!node || node.attrs.src.startsWith("blob:")) return;
+		setCropping({ src: node.attrs.src, width: node.attrs.width });
+		setHovered(null);
+	}
+
+	return (
+		<>
+			{dialog}
+			{createPortal(
+				<div
+					ref={menuRef}
+					onPointerLeave={(event) => !isInside(editor.view.dom, event.relatedTarget) && setHovered(null)}
+					onFocus={() => setIsFocusInside(true)}
+					onBlur={(event) => !isInside(event.currentTarget, event.relatedTarget) && setIsFocusInside(false)}
+					className="absolute top-0 left-0 z-20 animate-in duration-150 fade-in-0"
+				>
+					<div className="flex items-center gap-0.5 rounded-xl border bg-popover p-1 text-popover-foreground shadow-lg">
+						{isEditingAlt ? (
+							<form
+								onSubmit={(event) => {
+									event.preventDefault();
+									finishAlt();
+								}}
+								onMouseDown={(event) => event.target instanceof HTMLInputElement || event.preventDefault()}
+								className="flex items-center gap-0.5"
+							>
+								<span className="pl-2 text-xs font-semibold text-muted-foreground">Alt</span>
+								<input
+									name="alt"
+									type="text"
+									autoFocus
+									defaultValue={target.alt}
+									placeholder="Describe this picture"
+									aria-label="Alt text"
+									onChange={changeAlt}
+									onKeyDown={(event) => event.key === "Escape" && finishAlt()}
+									onBlur={() => setIsEditingAlt(false)}
+									className="h-8 w-56 bg-transparent px-2 text-sm outline-none placeholder:text-muted-foreground"
+								/>
+								<ButtonFormat label="Done" type="submit">
+									<CornerDownLeft />
+								</ButtonFormat>
+							</form>
+						) : (
+							// Clicks keep the editor's focus, and its selection, as the format menu's do.
+							<div onMouseDown={(event) => event.preventDefault()} className="flex items-center gap-0.5">
+								{ALIGNMENTS.map(({ value, label, icon: Icon }) => (
+									<ButtonFormat key={value} label={label} isActive={target.align === value} onClick={() => setAlign(value)}>
+										<Icon />
+									</ButtonFormat>
+								))}
+								<span aria-hidden className="mx-0.5 h-5 w-px bg-border" />
+								<ButtonFormat label={target.alt ? `Alt text: ${target.alt}` : "Add alt text"} isActive={Boolean(target.alt)} onClick={editAlt}>
+									<span className="text-xs font-semibold">Alt</span>
+								</ButtonFormat>
+								<ButtonFormat label="Crop" onClick={crop}>
+									<Crop />
+								</ButtonFormat>
+								<ButtonFormat label="Delete image" onClick={remove}>
+									<Trash2 />
+								</ButtonFormat>
+							</div>
+						)}
 					</div>
-				)}
-			</div>
-		</div>,
-		container
+				</div>,
+				container
+			)}
+		</>
 	);
+}
+
+// The cropped picture takes the place of each copy of the one cropped, at the width it was given unless it's narrower
+// now, its height following its new shape.
+function replacePicture(editor, cropping, cropped) {
+	if (editor.isDestroyed || !cropping) return;
+	const display = getDisplaySize(cropped);
+	const width = getCroppedWidth(Number(cropping.width) || 0, display.width);
+	const height = Math.round((cropped.height * width) / cropped.width);
+	const { tr } = editor.state;
+	editor.state.doc.descendants((node, pos) => {
+		if (node.type.name === "image" && node.attrs.src === cropping.src) tr.setNodeMarkup(pos, undefined, { ...node.attrs, src: cropped.url, width, height });
+	});
+	if (tr.docChanged) editor.view.dispatch(tr);
 }
 
 // The picture being edited from the toolbar, else the one under the pointer, else the selected one while the editor has

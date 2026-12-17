@@ -1,17 +1,40 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useEditorState } from "@tiptap/react";
 import { BubbleMenu } from "@tiptap/react/menus";
 import { NodeSelection } from "@tiptap/pm/state";
-import { Bold, CornerDownLeft, Heading1, Heading2, Italic, Link, SquareDashed, Strikethrough, TextQuote, Unlink } from "lucide-react";
+import {
+	ALargeSmall,
+	ArrowLeft,
+	Baseline,
+	Bold,
+	CornerDownLeft,
+	Heading1,
+	Heading2,
+	Heading3,
+	Italic,
+	Link,
+	SquareDashed,
+	Strikethrough,
+	TextQuote,
+	Unlink,
+} from "lucide-react";
 import { isInSection } from "@/components/BlockSection";
+import PanelColor, { getPanelColors } from "@/components/PanelColor";
+import { TEXT_SIZE_LABELS } from "@/lib/custom-styles";
 import { findButton } from "@/lib/editor-button";
 import { normalizeUrl } from "@/lib/links";
 import { cn } from "@/lib/utils";
 
-export default function MenuFormat({ editor, isEditingLink, onEditLink }) {
+const SIZES = ["small", "normal", "large", "xlarge"];
+
+// newsletter: whose colors the text color offers first.
+export default function MenuFormat({ editor, isEditingLink, onEditLink, newsletter = null }) {
 	const menuRef = useRef(null);
+	// The text color's or the size's choices, shown in place of the buttons.
+	const [panel, setPanel] = useState(null);
+	const colors = useMemo(() => getPanelColors(newsletter), [newsletter]);
 	const state = useEditorState({
 		editor,
 		selector: ({ editor: current }) => ({
@@ -22,13 +45,25 @@ export default function MenuFormat({ editor, isEditingLink, onEditLink }) {
 			href: current.getAttributes("link").href ?? "",
 			isTitle: current.isActive("heading", { level: 1 }),
 			isHeading: current.isActive("heading", { level: 2 }),
+			isSubheading: current.isActive("heading", { level: 3 }),
 			isQuote: current.isActive("blockquote"),
+			color: current.getAttributes("textColor").color ?? null,
+			size: readBlockSize(current),
 			// The blocks selected into a section of their own (components/BlockSection.jsx), whose settings open.
 			canMakeSection: !isInSection(current.state) && current.can().wrapIn("section"),
 		}),
 	});
 	const options = useMemo(
-		() => ({ placement: "top", offset: 8, flip: true, shift: { padding: 8 }, onHide: () => onEditLink(false) }),
+		() => ({
+			placement: "top",
+			offset: 8,
+			flip: true,
+			shift: { padding: 8 },
+			onHide: () => {
+				onEditLink(false);
+				setPanel(null);
+			},
+		}),
 		[onEditLink]
 	);
 
@@ -74,7 +109,38 @@ export default function MenuFormat({ editor, isEditingLink, onEditLink }) {
 				onMouseDown={keepFocus}
 				className="flex items-center gap-0.5 rounded-xl border bg-popover p-1 text-popover-foreground shadow-lg"
 			>
-				{isEditingLink ? (
+				{panel === "color" && !isEditingLink ? (
+					<PanelColor
+						label="Text color"
+						value={state.color}
+						colors={colors}
+						onChange={(color) => editor.chain().setTextColor(color).run()}
+						onClose={() => {
+							setPanel(null);
+							editor.commands.focus();
+						}}
+					/>
+				) : panel === "size" && !isEditingLink ? (
+					<div className="flex items-center gap-0.5" role="group" aria-label="Text size">
+						<ButtonFormat label="Back" onClick={() => setPanel(null)}>
+							<ArrowLeft />
+						</ButtonFormat>
+						{SIZES.map((size) => (
+							<button
+								key={size}
+								type="button"
+								aria-pressed={state.size === size}
+								onClick={() => editor.chain().focus().setTextSize(size).run()}
+								className={cn(
+									"h-8 rounded-lg px-2.5 text-sm text-muted-foreground transition-colors duration-150 hover:bg-accent hover:text-foreground",
+									state.size === size && "bg-accent text-foreground"
+								)}
+							>
+								{TEXT_SIZE_LABELS[size]}
+							</button>
+						))}
+					</div>
+				) : isEditingLink ? (
 					<form onSubmit={applyLink} className="flex items-center gap-0.5">
 						<input
 							name="href"
@@ -118,6 +184,12 @@ export default function MenuFormat({ editor, isEditingLink, onEditLink }) {
 						<ButtonFormat label="Link (⌘K)" isActive={state.isLink} onClick={() => onEditLink(true)}>
 							<Link />
 						</ButtonFormat>
+						<ButtonFormat label="Text color" isActive={Boolean(state.color)} onClick={() => setPanel("color")}>
+							<Baseline style={state.color ? { color: state.color } : undefined} />
+						</ButtonFormat>
+						<ButtonFormat label="Text size" isActive={state.size !== "normal"} onClick={() => setPanel("size")}>
+							<ALargeSmall />
+						</ButtonFormat>
 						<span aria-hidden className="mx-0.5 h-5 w-px bg-border" />
 						<ButtonFormat
 							label="Heading 1"
@@ -132,6 +204,13 @@ export default function MenuFormat({ editor, isEditingLink, onEditLink }) {
 							onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
 						>
 							<Heading2 />
+						</ButtonFormat>
+						<ButtonFormat
+							label="Heading 3"
+							isActive={state.isSubheading}
+							onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
+						>
+							<Heading3 />
 						</ButtonFormat>
 						<ButtonFormat
 							label="Quote"
@@ -173,6 +252,12 @@ export function ButtonFormat({ label, isActive, type = "button", onClick, childr
 	);
 }
 
+// The size of the block the selection starts in, a paragraph's or a heading's, "normal" without one.
+function readBlockSize(editor) {
+	const { $from } = editor.state.selection;
+	return $from.parent.attrs.size ?? "normal";
+}
+
 // The editor's card clips its overflow, which would cut the menu off at the top of the content.
 function getBody() {
 	return document.body;
@@ -186,9 +271,10 @@ function keepFocus(event) {
 
 // Text selections only: images and dividers have nothing to format, and buttons have their own toolbar
 // (components/MenuButton.jsx).
-function shouldShowMenu({ editor, view, state, from, to }) {
+// It stays while the focus is in it, as in a color's hex code or the system's color picker.
+function shouldShowMenu({ editor, element, view, state, from, to }) {
 	if (!editor.isEditable || from === to || state.selection instanceof NodeSelection || findButton(state)) return false;
-	return view.hasFocus();
+	return view.hasFocus() || element.contains(document.activeElement);
 }
 
 const MENU_KEY = "formatMenu";

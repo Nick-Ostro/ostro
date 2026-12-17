@@ -723,6 +723,8 @@ html:has([data-campaign-steps], [data-automation-canvas]):not(:has([data-sidebar
 }
 
 .prose-issue {
+  /* A block's usual size, which a size set in the editor scales (lib/custom-styles.js). */
+  --prose-size: 1.0625rem;
   font-size: 1.0625rem;
   line-height: var(--theme-prose-leading, 1.75);
   color: color-mix(in oklab, var(--foreground) 86%, transparent);
@@ -743,16 +745,28 @@ html:has([data-campaign-steps], [data-automation-canvas]):not(:has([data-sidebar
     scroll-margin-top: 5rem;
   }
   & h1 {
+    --prose-size: 1.875rem;
     font-size: 1.875rem;
     margin: 2em 0 0.75em;
   }
   & h2 {
+    --prose-size: 1.5rem;
     font-size: 1.5rem;
     margin: 2em 0 0.75em;
   }
   & :where(h3, h4) {
+    --prose-size: 1.1875rem;
     font-size: 1.1875rem;
     margin: 1.75em 0 0.5em;
+  }
+  & :is(p, h1, h2, h3)[data-size="small"] {
+    font-size: calc(var(--prose-size) * 0.85);
+  }
+  & :is(p, h1, h2, h3)[data-size="large"] {
+    font-size: calc(var(--prose-size) * 1.25);
+  }
+  & :is(p, h1, h2, h3)[data-size="xlarge"] {
+    font-size: calc(var(--prose-size) * 1.5);
   }
   & :where(b, strong) {
     color: var(--foreground);
@@ -854,8 +868,8 @@ html:has([data-campaign-steps], [data-automation-canvas]):not(:has([data-sidebar
   }
   & [data-callout][data-color="theme"] [data-button] > a,
   &.tiptap [data-callout][data-color="theme"] [data-button] > span {
-    background: var(--primary-foreground);
-    color: var(--primary);
+    background: var(--button-bg, var(--primary-foreground));
+    color: var(--button-fg, var(--primary));
   }
   /* In the editor, a box's blocks are in its node view's content (components/BlockCallout.jsx). */
   & [data-callout] > :first-child,
@@ -884,8 +898,9 @@ html:has([data-campaign-steps], [data-automation-canvas]):not(:has([data-sidebar
     max-width: 100%;
     padding: 0.75rem 1.5rem;
     border-radius: var(--radius);
-    background: var(--primary);
-    color: var(--primary-foreground);
+    /* Colors its writer chose (lib/buttons.js), else the theme's. */
+    background: var(--button-bg, var(--primary));
+    color: var(--button-fg, var(--primary-foreground));
     font-size: 1rem;
     font-weight: 600;
     line-height: 1.25rem;
@@ -897,7 +912,7 @@ html:has([data-campaign-steps], [data-automation-canvas]):not(:has([data-sidebar
       scale 150ms ease-out;
   }
   & [data-button] > a:hover {
-    background: color-mix(in oklab, var(--primary) 80%, transparent);
+    background: color-mix(in oklab, var(--button-bg, var(--primary)) 80%, transparent);
   }
   & [data-button] > a:active {
     scale: 0.96;

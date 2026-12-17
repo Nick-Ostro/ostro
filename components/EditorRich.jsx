@@ -24,6 +24,7 @@ import { ButtonBlock, findButton } from "@/lib/editor-button";
 import { findWords } from "@/lib/editor-find";
 import { ImageAligned } from "@/lib/editor-image";
 import { MergeTags, setEditorFields } from "@/lib/editor-merge-tags";
+import { TextColor, TextSize } from "@/lib/editor-text-style";
 import { Problems, findDocProblems, findProblem, revealProblem, setProblemSegments } from "@/lib/editor-problems";
 import { UndoDelete } from "@/lib/editor-undo-delete";
 import { fieldTag } from "@/lib/merge-tags";
@@ -86,6 +87,8 @@ export default function EditorRich({
 					alwaysPreserveAspectRatio: true,
 				},
 			}),
+			TextColor,
+			TextSize,
 			CalloutBlock.configure({ newsletter }),
 			ButtonBlock.configure({ newsletter, onEditLink: () => setIsEditingButtonLink(true) }),
 			HtmlBlock.configure({ newsletter }),
@@ -179,8 +182,14 @@ export default function EditorRich({
 				onUnpin={unpin}
 				onReveal={({ pos, problems }) => reveal({ pos, problem: problems[0] })}
 			/>
-			<MenuFormat editor={editor} isEditingLink={isEditingLink} onEditLink={setIsEditingLink} />
-			<MenuButton editor={editor} isEditingLink={isEditingButtonLink} onEditLink={setIsEditingButtonLink} actionLink={actionLink} />
+			<MenuFormat editor={editor} isEditingLink={isEditingLink} onEditLink={setIsEditingLink} newsletter={newsletter} />
+			<MenuButton
+				editor={editor}
+				isEditingLink={isEditingButtonLink}
+				onEditLink={setIsEditingButtonLink}
+				actionLink={actionLink}
+				newsletter={newsletter}
+			/>
 			<MenuImage editor={editor} />
 			<TooltipMergeTag editor={editor} contactFields={contactFields} />
 			<DialogImagePicker

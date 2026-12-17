@@ -1,12 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useEditorState } from "@tiptap/react";
 import { BubbleMenu } from "@tiptap/react/menus";
-import { BadgeCheck, CornerDownLeft, Link, Mail, Trash2 } from "lucide-react";
+import { BadgeCheck, Baseline, CornerDownLeft, Link, Mail, PaintBucket, Trash2 } from "lucide-react";
 import ImageFavicon from "@/components/ImageFavicon";
 import { ButtonFormat } from "@/components/MenuFormat";
 import { ALIGNMENTS } from "@/components/MenuImage";
+import PanelColor, { getPanelColors } from "@/components/PanelColor";
 import { isButtonLink } from "@/lib/buttons";
 import { findButton } from "@/lib/editor-button";
 import { deleteBlock } from "@/lib/editor-undo-delete";
@@ -16,8 +17,13 @@ import { formatLinkUrl, normalizeUrl } from "@/lib/links";
 // goes, and a way to delete it. Its link opens a field, as the format menu's does, and so do Enter in the button's text
 // while it has no link and ⌘K. actionLink: { href, label }, the link Ostro fills in for each reader of the email
 // (lib/action-links.js), which its button keeps: the toolbar says what it does instead of where it goes, and has no field.
-export default function MenuButton({ editor, isEditingLink, onEditLink, actionLink = null }) {
+// newsletter: whose colors its color choices offer first. Colors set here are the button's own, background and text
+// each, until set back to the theme's.
+export default function MenuButton({ editor, isEditingLink, onEditLink, actionLink = null, newsletter = null }) {
 	const menuRef = useRef(null);
+	// "background" or "text": that color's choices, shown in place of the buttons.
+	const [panel, setPanel] = useState(null);
+	const colors = useMemo(() => getPanelColors(newsletter), [newsletter]);
 	const button = useEditorState({ editor, selector: ({ editor: current }) => readButton(current.state) });
 	const isAction = Boolean(actionLink) && button?.href === actionLink.href;
 	const options = useMemo(
@@ -28,7 +34,10 @@ export default function MenuButton({ editor, isEditingLink, onEditLink, actionLi
 			shift: { padding: 8 },
 			// A link field opened while the toolbar was hidden, as the review step's fix does, takes the focus once it shows.
 			onShow: () => focusField(menuRef.current?.querySelector("input")),
-			onHide: () => onEditLink(false),
+			onHide: () => {
+				onEditLink(false);
+				setPanel(null);
+			},
 		}),
 		[onEditLink]
 	);
@@ -54,10 +63,10 @@ export default function MenuButton({ editor, isEditingLink, onEditLink, actionLi
 		return () => document.removeEventListener("focusout", onFocusOut);
 	}, [editor]);
 
-	function change(attrs) {
-		editor
-			.chain()
-			.focus()
+	// A color changes without taking the focus back from its hex code or the system's color picker.
+	function change(attrs, { isFocused = true } = {}) {
+		const chain = editor.chain();
+		(isFocused ? chain.focus() : chain)
 			.command(({ tr, state }) => {
 				const found = findButton(state);
 				if (found) tr.setNodeMarkup(found.pos, undefined, { ...found.node.attrs, ...attrs });
@@ -97,7 +106,18 @@ export default function MenuButton({ editor, isEditingLink, onEditLink, actionLi
 				onMouseDown={keepFocus}
 				className="flex items-center gap-0.5 rounded-xl border bg-popover p-1 text-popover-foreground shadow-lg"
 			>
-				{isEditingLink && !isAction ? (
+				{panel && !isEditingLink ? (
+					<PanelColor
+						label={panel === "background" ? "Button color" : "Text color"}
+						value={button?.[panel] ?? null}
+						colors={colors}
+						onChange={(color) => change({ [panel]: color }, { isFocused: false })}
+						onClose={() => {
+							setPanel(null);
+							editor.commands.focus();
+						}}
+					/>
+				) : isEditingLink && !isAction ? (
 					<form onSubmit={applyLink} className="flex items-center gap-0.5">
 						<input
 							ref={focusField}
@@ -125,6 +145,13 @@ export default function MenuButton({ editor, isEditingLink, onEditLink, actionLi
 								<Icon />
 							</ButtonFormat>
 						))}
+						<span aria-hidden className="mx-0.5 h-5 w-px bg-border" />
+						<ButtonFormat label="Button color" isActive={Boolean(button?.background)} onClick={() => setPanel("background")}>
+							<PaintBucket style={button?.background ? { color: button.background } : undefined} />
+						</ButtonFormat>
+						<ButtonFormat label="Text color" isActive={Boolean(button?.text)} onClick={() => setPanel("text")}>
+							<Baseline style={button?.text ? { color: button.text } : undefined} />
+						</ButtonFormat>
 						<span aria-hidden className="mx-0.5 h-5 w-px bg-border" />
 						{isAction ? <LabelActionLink label={actionLink.label} /> : <ButtonLink href={button?.href} onClick={() => onEditLink(true)} />}
 						<ButtonFormat label="Delete button" onClick={remove}>
@@ -170,7 +197,8 @@ function LabelActionLink({ label }) {
 
 function readButton(state) {
 	const found = findButton(state);
-	return found && { href: found.node.attrs.href, align: found.node.attrs.align };
+	const { href, align, background, text } = found?.node.attrs ?? {};
+	return found && { href, align, background, text };
 }
 
 function getHost(href) {
