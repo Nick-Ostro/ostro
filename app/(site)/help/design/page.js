@@ -44,9 +44,12 @@ export default function DesignPage() {
 					<Link href={getHelpHref("design", "dark-mode")}>Dark mode</Link>
 				</li>
 				<li>
-					<strong>Colors</strong>: the page, the text and the accent, for buttons and links, in light and in dark. On Auto, the
+					<strong>Colors</strong>: the page, the text and the accent, for buttons and links, in light and in dark, and the
+					email page. In emails, the page color fills a column 600 pixels wide, from top to bottom, and the email page is
+					around it: light gray in light mode and black in dark mode until you pick another. On a phone, the column fills
+					the screen. On Auto, the
 					light and the dark ones show together, and the website and the email show the mode of the ones you change. The sun and
-					the moon above them switch it too, without changing anything. Every other shade comes from these three. An accent
+					the moon above them switch it too, without changing anything. Every other shade comes from the page, the text and the accent. An accent
 					changed in one mode only, like your brand&apos;s color, follows into the other, a little lighter or darker where its page
 					needs it. When the accent is too light to read as text, links keep the text color and the accent underlines them.
 				</li>

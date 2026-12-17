@@ -77,7 +77,7 @@ export default function FieldsTheme({ values, onChange, shownMode, onModeEdit, o
 				</p>
 			</Group>
 			<Group label="Colors">
-				<div className={cn("grid", isAuto ? "grid-cols-[3.25rem_repeat(3,minmax(0,1fr))]" : "grid-cols-3")}>
+				<div className={cn("grid", isAuto ? "grid-cols-[3.25rem_repeat(4,minmax(0,1fr))]" : "grid-cols-4")}>
 					<div aria-hidden="true" className="col-span-full grid grid-cols-subgrid pb-1">
 						{THEME_COLOR_KEYS.map((key) => (
 							<span key={key} className={cn("text-center text-xs text-muted-foreground", isAuto && "first:col-start-2")}>
@@ -369,7 +369,7 @@ export function Segmented({ label, value, options, onChange, size = "default" })
 	);
 }
 
-const COLOR_LABELS = { background: "Page", text: "Text", accent: "Accent" };
+const COLOR_LABELS = { background: "Page", text: "Text", accent: "Accent", emailPage: "Email page" };
 const APPEARANCES = {
 	auto: { label: "Auto", icon: SunMoon, hint: "Each reader sees light or dark, as their device is set." },
 	light: { label: "Light", icon: Sun, hint: "Everyone sees the light colors, on your website and in emails." },

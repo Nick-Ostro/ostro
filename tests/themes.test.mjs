@@ -123,9 +123,9 @@ test("the API gives the values in effect and what was changed", () => {
 		name: "Sunset",
 		customized: ["fonts"],
 		appearance: "auto",
-		colors: { background: "#fff3ec", text: "#2b1a1e", accent: "#ff5a36" },
-		lightColors: { background: "#fff3ec", text: "#2b1a1e", accent: "#ff5a36" },
-		darkColors: { background: "#1b1115", text: "#f7e6e1", accent: "#ff7a57" },
+		colors: { background: "#fff3ec", text: "#2b1a1e", accent: "#ff5a36", emailPage: "#f4f4f5" },
+		lightColors: { background: "#fff3ec", text: "#2b1a1e", accent: "#ff5a36", emailPage: "#f4f4f5" },
+		darkColors: { background: "#1b1115", text: "#f7e6e1", accent: "#ff7a57", emailPage: "#000000" },
 		fonts: { heading: "syne", body: "manrope" },
 		headingWeight: 700,
 		radius: "full",
@@ -380,4 +380,18 @@ test("the dashboard's swatches paint each mode's colors, Ostro's own being the d
 	const ostro = getSwatchColors(resolveTheme(null));
 	assert.equal(ostro.light.background, "var(--background)");
 	assert.equal(ostro.dark.accent, "var(--primary)");
+});
+
+test("an email's page is light gray, or black in dark mode, until it's set, and stays out of the website's colors", () => {
+	assert.deepEqual(normalizeTheme({ preset: "garden", lightColors: { emailPage: "#F4F4F5" } }), { preset: "garden" }, "the default isn't kept");
+	const theme = { preset: "garden", lightColors: { emailPage: "#ffffff" }, darkColors: { emailPage: "#111111" } };
+	assert.deepEqual(normalizeTheme(theme), theme);
+	const resolved = resolveTheme(theme);
+	assert.equal(resolved.modes.light.emailPage, "#ffffff");
+	assert.equal(resolved.modes.dark.emailPage, "#111111");
+	assert.equal(resolved.modes.light.colors.emailPage, undefined, "the website's colors don't have it");
+	assert.equal(getEmailTheme(resolved).page, "#ffffff");
+	assert.equal(getEmailTheme(resolved).dark.page, "#111111");
+	assert.equal(getEmailTheme(resolveTheme(null)).page, "#f4f4f5");
+	assert.deepEqual(normalizeTheme({ preset: "garden", lightColors: { emailPage: "red" } }), { preset: "garden" });
 });

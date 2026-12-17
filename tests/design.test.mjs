@@ -51,7 +51,7 @@ describe("where emails sit", () => {
 		const saved = await as(user, () => m.newsletters.saveTheme(user.newsletterId, { preset: "ostro", emailAlign: "left" }));
 		assert.equal(saved.theme.emailAlign, "left");
 		assert.deepEqual(await storedTheme(user), { preset: "ostro", emailAlign: "left" });
-		assert.match((await sendTest(user)).html, /<tr><td align="left" style="padding:32px 20px;">/);
+		assert.match((await sendTest(user)).html, /<tr><td align="left" style="padding:0;">/);
 
 		const { key } = await as(user, () => m.apiKeys.createApiKey(null, form({ name: "Agent", level: "full" })));
 		const patch = (theme) => callApi("PATCH", `/api/v1/newsletters/${user.newsletterId}`, { key, body: { theme } });
@@ -61,7 +61,7 @@ describe("where emails sit", () => {
 		assert.equal(centered.body.theme.emailAlign, "center");
 		assert.deepEqual(centered.body.theme.customized, []);
 		assert.deepEqual(await storedTheme(user), { preset: "ostro" }, "the preset's own is no change");
-		assert.match((await sendTest(user)).html, /<tr><td align="center" style="padding:32px 20px;">/);
+		assert.match((await sendTest(user)).html, /<tr><td align="center" style="padding:0;">/);
 
 		const themes = await callApi("GET", "/api/v1/themes", { key });
 		assert.deepEqual(themes.body.emailAlign, ["left", "center"]);
@@ -92,7 +92,7 @@ describe("who gets which colors", () => {
 		assert.deepEqual(await storedTheme(user), { preset: "garden", appearance: "dark" });
 		const email = (await sendTest(user)).html;
 		assert.match(email, /<meta name="color-scheme" content="dark only">/);
-		assert.match(email, /<body class="email-page" style="margin:0;padding:0;background:#101914;">/);
+		assert.match(email, /class="email-strip"[^>]*background:#101914;">/);
 		assert.doesNotMatch(email, /prefers-color-scheme/);
 
 		await as(user, () => m.newsletters.saveTheme(user.newsletterId, { preset: "swiss" }));
