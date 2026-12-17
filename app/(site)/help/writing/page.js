@@ -90,7 +90,8 @@ export default function WritingPage() {
 					<strong>Slash commands</strong>: type <kbd>/</kbd> on an empty line for text, a heading, bulleted and numbered
 					lists, a quote, a divider, a picture, a <Link href={getHelpHref("writing", "videos")}>video</Link>, a{" "}
 					<Link href={getHelpHref("writing", "buttons")}>button</Link>, a{" "}
-					<Link href={getHelpHref("writing", "boxes")}>box</Link>, which sets blocks apart on a background, or <Link href={getHelpHref("writing", "html")}>your own HTML</Link>. Under them,
+					<Link href={getHelpHref("writing", "boxes")}>box</Link>, which sets blocks apart on a background,{" "}
+					<Link href={getHelpHref("writing", "columns")}>columns</Link>, which put blocks side by side, or <Link href={getHelpHref("writing", "html")}>your own HTML</Link>. Under them,
 					Personalize has a <Link href={getHelpHref("writing", "sections")}>section for some readers</Link>, then the{" "}
 					<Link href={getHelpHref("writing", "first-name")}>first name and your own fields</Link>, and Add a field to make a new one
 					without leaving the issue. The arrow keys move through the menu. Keep typing after the slash to find any of them, like{" "}
@@ -201,6 +202,19 @@ export default function WritingPage() {
 				<Link href={getHelpHref("design", "customize")}>theme</Link>: change it in{" "}
 				<LinkApp href="/newsletters/design">Design</LinkApp> and every box takes its colors, readers in dark mode get them darker,
 				and an issue you duplicate keeps its boxes as they are. A box in colors you picked keeps them, in dark mode too.
+			</p>
+
+			<h2 id="columns">Columns</h2>
+			<p>
+				Type <kbd>/</kbd> and pick Columns to put blocks side by side, like two pictures in a row or a picture beside its text.
+				Each column holds headings, text, pictures, buttons and boxes: click in one and press <kbd>/</kbd> to add a block. With
+				the cursor in the columns, the bar above them sets their layout: two equal, narrow and wide, wide and narrow, or three
+				equal. Going from three to two moves the third column&apos;s blocks to the end of the second, and Remove the columns, at
+				the end of the bar, puts every block back one under another.
+			</p>
+			<p>
+				On a phone, in an email and on your website, the columns stack: the first on top, then the next. A picture fills its
+				column&apos;s width. Columns move as one block by their grip.
 			</p>
 
 			<h2 id="html">HTML blocks</h2>

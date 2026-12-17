@@ -852,6 +852,54 @@ html:has([data-campaign-steps], [data-automation-canvas]):not(:has([data-sidebar
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
   }
+  /* Columns (lib/columns.js) side by side, one under another on a phone. In the editor, the columns are in their node
+     view's content (components/BlockColumns.jsx). */
+  & [data-columns],
+  &.tiptap [data-columns] > [data-node-view-content] > [data-node-view-content-react] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+    align-items: start;
+  }
+  &.tiptap [data-columns] {
+    display: block;
+  }
+  & [data-columns] {
+    margin: 2em 0;
+  }
+  & [data-columns][data-layout="1-2"],
+  &.tiptap [data-columns][data-layout="1-2"] > [data-node-view-content] > [data-node-view-content-react] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+  & [data-columns][data-layout="2-1"],
+  &.tiptap [data-columns][data-layout="2-1"] > [data-node-view-content] > [data-node-view-content-react] {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+  & [data-columns]:has(> [data-column]:nth-child(3)),
+  &.tiptap [data-columns] > [data-node-view-content] > [data-node-view-content-react]:has(> [data-column]:nth-child(3)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  & [data-column] > :first-child {
+    margin-top: 0;
+  }
+  & [data-column] > :last-child {
+    margin-bottom: 0;
+  }
+  &.tiptap [data-column] {
+    min-height: 1.5em;
+    border-radius: 0.375rem;
+    outline: 1px dashed color-mix(in oklab, var(--foreground) 15%, transparent);
+    outline-offset: 0.375rem;
+  }
+  @media (max-width: 40rem) {
+    & [data-columns],
+    & [data-columns][data-layout],
+    & [data-columns]:has(> [data-column]:nth-child(3)),
+    &.tiptap [data-columns] > [data-node-view-content] > [data-node-view-content-react],
+    &.tiptap [data-columns] > [data-node-view-content] > [data-node-view-content-react]:has(> [data-column]:nth-child(3)) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
   & [data-callout] {
     margin: 2em 0;
     padding: var(--box-padding, 1.5rem);

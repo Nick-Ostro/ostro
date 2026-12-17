@@ -6,6 +6,7 @@ import FileHandler from "@tiptap/extension-file-handler";
 import { Placeholder } from "@tiptap/extensions";
 import StarterKit from "@tiptap/starter-kit";
 import { CalloutBlock } from "@/components/BlockCallout";
+import { ColumnsBlock } from "@/components/BlockColumns";
 import { HtmlBlock, editHtmlBlock } from "@/components/BlockHtml";
 import { Section, SectionsContext } from "@/components/BlockSection";
 import { VideoBlock } from "@/components/BlockVideo";
@@ -21,6 +22,7 @@ import TooltipMergeTag from "@/components/TooltipMergeTag";
 import { isButtonLink } from "@/lib/buttons";
 import { BlockHandle } from "@/lib/editor-block-handle";
 import { ButtonBlock, findButton } from "@/lib/editor-button";
+import { Column } from "@/lib/editor-columns";
 import { findWords } from "@/lib/editor-find";
 import { ImageAligned } from "@/lib/editor-image";
 import { MergeTags, setEditorFields } from "@/lib/editor-merge-tags";
@@ -90,6 +92,8 @@ export default function EditorRich({
 			TextColor,
 			TextSize,
 			CalloutBlock.configure({ newsletter }),
+			ColumnsBlock,
+			Column,
 			ButtonBlock.configure({ newsletter, onEditLink: () => setIsEditingButtonLink(true) }),
 			HtmlBlock.configure({ newsletter }),
 			VideoBlock,

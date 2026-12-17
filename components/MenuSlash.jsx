@@ -8,6 +8,7 @@ import { ReactRenderer } from "@tiptap/react";
 import Suggestion from "@tiptap/suggestion";
 import {
 	CodeXml,
+	Columns2,
 	Heading,
 	ImagePlus,
 	List,
@@ -23,6 +24,7 @@ import {
 	UserRound,
 } from "lucide-react";
 import { isInSection } from "@/components/BlockSection";
+import { isInColumn } from "@/lib/editor-columns";
 import IconField from "@/components/IconField";
 import { findMergeTagMatch, matchFields } from "@/lib/editor-merge-tags";
 import { FIELDS_TITLE, SLASH_ADD_FIELD, fitMenu, getSlashMenu, listSlashOptions, moveInSlashMenu } from "@/lib/editor-slash-menu";
@@ -262,7 +264,9 @@ export const SlashCommand = Extension.create({
 		const { storage, options } = this;
 		const getItems = (contactFields, state = null) => {
 			const items = getSlashItems(contactFields);
-			return options.withSections && !(state && isInSection(state)) ? items : items.filter((item) => !item.isSection);
+			const inColumn = Boolean(state && isInColumn(state));
+			const withSections = options.withSections && !inColumn && !(state && isInSection(state));
+			return items.filter((item) => (withSections || !item.isSection) && !(inColumn && item.isColumns));
 		};
 		return [
 			Suggestion({
@@ -505,6 +509,13 @@ const SLASH_ITEMS = [
 		keywords: "cta call to action link",
 		icon: MousePointerClick,
 		run: (chain) => chain.setNode("button"),
+	},
+	{
+		title: "Columns",
+		keywords: "side by side layout grid two three images row",
+		icon: Columns2,
+		isColumns: true,
+		run: (chain) => chain.insertColumns(),
 	},
 	{
 		title: "Box",
