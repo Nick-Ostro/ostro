@@ -40,3 +40,28 @@ test("pictures are square unless they have corners of their own, in the issue, t
 	assert.equal(getRadiusValue("full"), "999px");
 	assert.equal(getRadiusValue("8"), "8px");
 });
+
+test("a full-width picture runs from one side of the email's column to the other, and fills a column or a box it's in", async () => {
+	const { cleanRichHtml } = await import("../lib/clean-html.js");
+	const { renderEmail } = await import("../lib/render-email.js");
+	const { sanitizeIssueHtml } = await import("../lib/safe-html.js");
+	const full = '<img src="https://example.com/a.png" width="600" height="300" data-width="full">';
+	assert.equal(cleanRichHtml(full), full);
+	assert.equal(cleanRichHtml('<img src="https://example.com/a.png" data-width="wide">'), '<img src="https://example.com/a.png">');
+
+	const render = (html) => renderEmail({ format: "rich", html, subject: "S", newsletter: { name: "Field notes" } }).html;
+	const top = render(`${full}<p>After</p>`);
+	assert.match(top, /<tr><td style="padding:0px 0 16px;"><img style="display:block;width:100%;max-width:100%;height:auto;margin:0;border-radius:0px;" src="https:\/\/example.com\/a.png" width="640" height="320"><\/td><\/tr>/, "at the column's top edge, the column's width for Outlook");
+	assert.match(top, /<tr><td style="padding:0 20px 32px;">\n<table[^>]*>\n<tr><td class="body"><p>After<\/p><\/td><\/tr>/, "what follows keeps the column's padding, and ends it");
+	assert.doesNotMatch(top, /ostro:bleed|data-bleed|data-width/);
+
+	const middle = render(`<p>Before</p>${full}<p>After</p>`);
+	assert.match(middle, /<tr><td style="padding:32px 20px 0;">[^]*<p>Before<\/p>[^]*<tr><td style="padding:16px 0 16px;"><img/);
+
+	const inColumn = render(`<div data-columns=""><div data-column="">${full}</div><div data-column=""><p>B</p></div></div>`);
+	assert.doesNotMatch(inColumn, /padding:0px 0 16px;"><img|<img[^>]*width="640"/, "in a column, it fills the column");
+	assert.match(inColumn, /width:100%;max-width:100%;height:auto;margin:24px auto;/);
+
+	assert.equal(render("<p>Plain</p>").match(/<td class="body">/g).length, 1, "an email without one has one body, as before");
+	assert.match(sanitizeIssueHtml(full), /data-width="full"/);
+});

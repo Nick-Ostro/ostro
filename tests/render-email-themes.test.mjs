@@ -28,7 +28,7 @@ test("a theme paints the email: page, text, headings, links, boxes and footer", 
 	assert.match(html, /\.body a \{ color: #2f6a4a; \}/);
 	assert.match(html, /<div class="email-box" style="margin:24px 0;padding:24px 24px 4px;border-radius:16px;background:#/);
 	assert.doesNotMatch(html, /class="email-box" style="[^"]*background:#f4f4f5/);
-	assert.match(html, /padding:40px 24px;/, "spacious spacing");
+	assert.match(html, /padding:40px 24px 40px;/, "spacious spacing");
 	assert.equal(text, render(null).text, "the text version doesn't change");
 });
 
@@ -80,7 +80,7 @@ test("an email on the left sits there on a wider screen, and nothing else about 
 	assert.equal(left.text, centered.text);
 	assert.match(render({ preset: "garden", emailAlign: "left" }).html, /<tr><td align="left" style="padding:0;">/);
 	assert.match(render({ preset: "garden", emailAlign: '" onclick="alert(1)' }).html, /<tr><td align="center" style="padding:0;">/);
-	assert.match(render({ preset: "garden" }).html, /<tr><td style="padding:40px 24px;">/, "its spacing inside the column");
+	assert.match(render({ preset: "garden" }).html, /<tr><td style="padding:40px 24px 40px;">/, "its spacing inside the column");
 });
 
 test("web fonts load from the app on screens only, and Outlook gets fonts it has", () => {

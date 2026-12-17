@@ -1046,7 +1046,7 @@ html:has([data-campaign-steps], [data-automation-canvas]):not(:has([data-sidebar
   & hr {
     margin: 3em 0;
     border: 0;
-    border-top: 1px solid var(--border);
+    border-top: var(--hr-size, 1px) solid var(--hr-color, var(--border));
   }
   /* An HTML block's tables keep the widths and alignment their attributes give them. */
   & table:where(:not([data-html-block] *)) {
@@ -1106,6 +1106,13 @@ html:has([data-campaign-steps], [data-automation-canvas]):not(:has([data-sidebar
   & [data-resize-container] {
     justify-content: center;
     margin: 2em 0;
+  }
+  /* A picture set to fill the width (lib/editor-image.js), whatever width it was given; in emails, the column's. */
+  & img[data-width="full"],
+  & [data-resize-container]:has(img[data-width="full"]) > *,
+  & [data-resize-container]:has(img[data-width="full"]) img {
+    width: 100% !important;
+    max-width: 100%;
   }
   & [data-resize-container]:has(img[data-align="left"]) {
     justify-content: flex-start;

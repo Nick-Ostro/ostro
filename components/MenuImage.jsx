@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useEditorState } from "@tiptap/react";
 import { NodeSelection } from "@tiptap/pm/state";
-import { AlignCenter, AlignLeft, AlignRight, Copy, CornerDownLeft, Crop, ImageUp, SquareRoundCorner, Trash2 } from "lucide-react";
+import { AlignCenter, AlignLeft, AlignRight, Copy, CornerDownLeft, Crop, ImageUp, MoveHorizontal, SquareRoundCorner, Trash2 } from "lucide-react";
 import DialogCropPicture from "@/components/DialogCropPicture";
 import DialogImagePicker from "@/components/DialogImagePicker";
 import { ButtonFormat } from "@/components/MenuFormat";
@@ -116,6 +116,14 @@ export default function MenuImage({ editor }) {
 		setCornersPos(target.pos);
 	}
 
+	function toggleFullWidth() {
+		editor
+			.chain()
+			.command(({ tr }) => Boolean(tr.setNodeAttribute(target.pos, "fullWidth", !target.fullWidth)))
+			.setNodeSelection(target.pos)
+			.run();
+	}
+
 	function changeCorners(radius) {
 		editor.chain().command(({ tr }) => Boolean(tr.setNodeAttribute(target.pos, "radius", radius))).run();
 	}
@@ -202,6 +210,9 @@ export default function MenuImage({ editor }) {
 								<ButtonFormat label={target.alt ? `Alt text: ${target.alt}` : "Add alt text"} isActive={Boolean(target.alt)} onClick={editAlt}>
 									<span className="text-xs font-semibold">Alt</span>
 								</ButtonFormat>
+								<ButtonFormat label="Full width" isActive={target.fullWidth} onClick={toggleFullWidth}>
+									<MoveHorizontal />
+								</ButtonFormat>
 								<ButtonFormat label="Corners" isActive={target.radius !== null} onClick={editCorners}>
 									<SquareRoundCorner />
 								</ButtonFormat>
@@ -269,7 +280,7 @@ function getTarget(editor, hovered, isFocusInside) {
 	const isPinned = isFocusInside && !editor.isFocused && selected !== null;
 	const pos = isPinned ? selected : (getImagePos(editor.view, hovered) ?? (editor.isFocused ? selected : null));
 	const node = pos === null ? null : doc.nodeAt(pos);
-	return node?.type.name === "image" ? { pos, align: node.attrs.align, alt: node.attrs.alt ?? "", radius: node.attrs.radius ?? null } : null;
+	return node?.type.name === "image" ? { pos, align: node.attrs.align, alt: node.attrs.alt ?? "", radius: node.attrs.radius ?? null, fullWidth: Boolean(node.attrs.fullWidth) } : null;
 }
 
 function getImagePos(view, element) {

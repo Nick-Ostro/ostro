@@ -24,6 +24,7 @@ import { isButtonLink } from "@/lib/buttons";
 import { BlockHandle } from "@/lib/editor-block-handle";
 import { ButtonBlock, findButton } from "@/lib/editor-button";
 import { Column } from "@/lib/editor-columns";
+import { DividerStyled } from "@/lib/editor-divider";
 import { DuplicateBlock } from "@/lib/editor-duplicate";
 import { findWords } from "@/lib/editor-find";
 import { ImageAligned } from "@/lib/editor-image";
@@ -80,6 +81,7 @@ export default function EditorRich({
 			StarterKit.configure({
 				heading: { levels: [1, 2, 3] },
 				codeBlock: false,
+				horizontalRule: false,
 				link: { openOnClick: false, defaultProtocol: "https" },
 				dropcursor: { color: "var(--ring)", width: 2 },
 			}),
@@ -104,6 +106,7 @@ export default function EditorRich({
 			Section,
 			BlockHandle,
 			DuplicateBlock,
+			DividerStyled,
 			UndoDelete,
 			MergeTags.configure({ contactFields }),
 			Problems.configure({ contactFields }),
@@ -205,7 +208,7 @@ export default function EditorRich({
 				newsletter={newsletter}
 			/>
 			<MenuImage editor={editor} />
-			<MenuBlock editor={editor} />
+			<MenuBlock editor={editor} newsletter={newsletter} />
 			<TooltipMergeTag editor={editor} contactFields={contactFields} />
 			<DialogImagePicker
 				open={isPickingImage}

@@ -88,7 +88,7 @@ export default function WritingPage() {
 				</li>
 				<li>
 					<strong>Slash commands</strong>: type <kbd>/</kbd> on an empty line for text, a heading, bulleted and numbered
-					lists, a quote, a divider, a picture, a <Link href={getHelpHref("writing", "videos")}>video</Link>, a{" "}
+					lists, a quote, a divider (click it for its color and thickness), a picture, a <Link href={getHelpHref("writing", "videos")}>video</Link>, a{" "}
 					<Link href={getHelpHref("writing", "buttons")}>button</Link>, a{" "}
 					<Link href={getHelpHref("writing", "boxes")}>box</Link>, which sets blocks apart on a background,{" "}
 					<Link href={getHelpHref("writing", "columns")}>columns</Link>, which put blocks side by side, or <Link href={getHelpHref("writing", "html")}>your own HTML</Link>. Under them,
@@ -133,6 +133,11 @@ export default function WritingPage() {
 				theme&apos;s corners. Replace swaps the picture for another from your computer or your library and keeps its place, its
 				width and its corners, so the layout around it stays as it was; its height follows the new picture&apos;s shape, and its
 				alt text starts empty, as it described the old one.
+			</p>
+			<p>
+				Full width stretches a picture across the whole width it&apos;s in. In the issue itself, emails run it from one side of
+				their column to the other, with none of the background beside it, and right to the top when it&apos;s the first thing
+				in the email; in a box or a column, it fills that.
 			</p>
 			<p>
 				Crop opens the picture with a frame over it: drag its corners and sides to any shape, or pick Original, square, 16:9, 4:3

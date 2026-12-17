@@ -185,3 +185,25 @@ test("a paragraph or a heading keeps its alignment, with its size, in the issue,
 	const paragraph = schema.node("paragraph", { textAlign: "center", size: "small" }, [schema.text("Hi")]);
 	assert.deepEqual(schema.nodes.paragraph.spec.toDOM(paragraph)[1], { "data-text-align": "center", "data-size": "small" });
 });
+
+test("a divider keeps a color and a thickness of its own, checked, in the issue, the email and on the website", async () => {
+	const { DividerStyled } = await import("../lib/editor-divider.js");
+	const stored = '<hr data-color="#ff0000" data-thickness="3">';
+	assert.equal(cleanRichHtml(stored), stored);
+	assert.equal(cleanRichHtml('<hr data-color="red" data-thickness="1" style="border:9px solid">'), "<hr>", "one pixel is the theme's");
+	assert.equal(cleanRichHtml('<hr data-thickness="40">'), "<hr>");
+
+	const body = renderEmailBody({ format: "rich", html: `${stored}<hr data-thickness="2"><hr>` });
+	assert.ok(body.includes('<hr style="border-top-width:3px;border-top-color:#ff0000;"><hr style="border-top-width:2px;"><hr>'));
+
+	assert.equal(sanitizeIssueHtml(stored), '<hr data-color="#ff0000" data-thickness="3" style="--hr-color:#ff0000;--hr-size:3px" />');
+	assert.equal(sanitizeIssueHtml('<hr data-color="#ff0000;x" data-thickness="2;y" style="display:none">'), "<hr />");
+
+	const schema = getSchema([StarterKit.configure({ horizontalRule: false }), DividerStyled]);
+	const divider = schema.node("horizontalRule", { color: "#00ff00", thickness: 4 });
+	assert.deepEqual(schema.nodes.horizontalRule.spec.toDOM(divider), [
+		"hr",
+		{ "data-color": "#00ff00", "data-thickness": "4", style: "--hr-color:#00ff00;--hr-size:4px" },
+	]);
+	assert.deepEqual(schema.nodes.horizontalRule.spec.toDOM(schema.node("horizontalRule")), ["hr", {}]);
+});
