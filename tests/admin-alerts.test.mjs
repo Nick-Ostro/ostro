@@ -8,7 +8,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ALERT_TYPES } from "../lib/alert-kinds.js";
 import { ALERT_OCCURRENCES_KEPT, getAlertType, maskEmails } from "../lib/alert-rules.js";
-import { activate, as, catchNotFound, signIn, startTestApp } from "./helpers/app.mjs";
+import { activate, as, catchNotFound, platformEmails, signIn, startTestApp, withEnv } from "./helpers/app.mjs";
 
 // The admin page's "Needs a look": each alert's occurrences, the dialog's details, and dismissing, for admins only.
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
@@ -69,6 +69,28 @@ test("only admins can open or dismiss an item: anyone else gets a 404 and change
 		assert.equal(await as(user, () => catchNotFound(m.actions.dismissAlertTypeAction(id))), true);
 	}
 	assert.equal(await m.Dismissal.countDocuments(), 0);
+});
+
+test("Send a test alert emails the alert addresses, records nothing, stops after 3 in 10 minutes, and is for admins only", async () => {
+	const alertsBefore = await m.Alert.countDocuments();
+	const emailsBefore = platformEmails.length;
+	assert.deepEqual(await as(admin, () => m.actions.sendTestAlertAction()), { sentTo: ["ops@example.com"] });
+	const email = platformEmails.at(-1);
+	assert.deepEqual(email.to, ["ops@example.com"]);
+	assert.equal(email.subject, "[Ostro] Test alert");
+	assert.equal(await m.Alert.countDocuments(), alertsBefore, "nothing shows in Needs a look");
+
+	await withEnv({ ADMIN_ALERT_EMAILS: "alerts@example.com, not an address" }, async () => {
+		assert.deepEqual(await as(admin, () => m.actions.sendTestAlertAction()), { sentTo: ["alerts@example.com"] }, "ADMIN_ALERT_EMAILS first");
+	});
+	await withEnv({ RESEND_API_KEY: "" }, async () => {
+		assert.match((await as(admin, () => m.actions.sendTestAlertAction())).error, /RESEND_API_KEY/);
+	});
+	assert.deepEqual(await as(admin, () => m.actions.sendTestAlertAction()), { error: "Sent a few already. Try again in 10 minutes." });
+	assert.equal(platformEmails.length - emailsBefore, 2);
+
+	for (const user of [customer, other]) assert.equal(await as(user, () => catchNotFound(m.actions.sendTestAlertAction())), true);
+	assert.equal(platformEmails.length - emailsBefore, 2);
 });
 
 test("the dialog says what happened, who was told, which account and what happened around it", async () => {

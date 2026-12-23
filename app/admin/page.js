@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Form from "next/form";
 import Link from "next/link";
 import { Users } from "lucide-react";
+import ButtonTestAlert from "@/components/ButtonTestAlert";
 import CardAdminTask from "@/components/CardAdminTask";
 import CardPostmaster from "@/components/CardPostmaster";
 import CardSendingCapacity from "@/components/CardSendingCapacity";
@@ -58,7 +59,9 @@ export default async function AdminPage({ searchParams }) {
 
 	return (
 		<>
-			<HeaderPage title="Overview" />
+			<HeaderPage title="Overview">
+				<ButtonTestAlert />
+			</HeaderPage>
 			<div className="flex flex-col gap-8">
 				<div className={cn("grid grid-cols-2 gap-3 animate-enter", hasPlans ? "lg:grid-cols-4" : "lg:grid-cols-3")}>
 					<CardStat label="Accounts" value={formatNumber(totals.accounts)} detail={`${formatNumber(totals.newThisWeek)} new this week`} />

@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { blockAccount, unblockAccount } from "@/lib/account-blocks";
 import { setLimitOverrides } from "@/lib/accounts";
 import { dismissAlertType, dismissAttention, getAttentionDetails } from "@/lib/admin-alerts";
+import { sendTestAlert } from "@/lib/alerts";
 import { requireAdmin } from "@/lib/auth";
 import { grantFreePlan, revokeFreePlan } from "@/lib/billing";
 import { isCloud } from "@/lib/config";
@@ -18,6 +19,7 @@ import {
 } from "@/lib/content-review-decisions";
 import { getGlobalSuppression, removeGlobalSuppression } from "@/lib/global-suppressions";
 import { getPlan } from "@/lib/plans";
+import { isRateLimited } from "@/lib/rate-limit";
 import { approveSenderReview, askSenderQuestions, rejectSenderReview, revokeSenderApproval } from "@/lib/sender-review-decisions";
 import { setDomainStart, startDomainOver } from "@/lib/sender-warmup";
 import { queueCampaign } from "@/lib/sending";
@@ -44,6 +46,15 @@ function readEndDate(value) {
 	const text = String(value ?? "").trim();
 	if (!text) return null;
 	return DATE_PATTERN.test(text) ? new Date(`${text}T00:00:00Z`) : new Date(Number.NaN);
+}
+
+const TEST_ALERTS = { name: "admin-test-alert", limit: 3, window: "10 m" };
+
+// Admin page's Send a test alert. A few an admin every 10 minutes, so a held-down button doesn't fill the inbox.
+export async function sendTestAlertAction() {
+	const admin = await requireAdmin();
+	if (await isRateLimited({ ...TEST_ALERTS, key: admin.email })) return { error: "Sent a few already. Try again in 10 minutes." };
+	return sendTestAlert();
 }
 
 // An item of "Needs a look" (kind: alert, account or campaign) for its dialog: what happened, who was told, and
