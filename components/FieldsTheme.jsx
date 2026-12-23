@@ -3,9 +3,9 @@
 import { useId, useState } from "react";
 import { CircleAlert, Mail, Moon, Sun, SunMoon } from "lucide-react";
 import LinkHelp from "@/components/LinkHelp";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { getContrast, normalizeHexColor } from "@/lib/colors";
-import { THEME_FONTS, getFont, getFontStack } from "@/lib/theme-fonts";
+import { THEME_FONTS, getFont, getFontStack, isServedFont } from "@/lib/theme-fonts";
 import {
 	APPEARANCE_OPTIONS,
 	COLOR_GROUPS,
@@ -310,12 +310,18 @@ function SelectFont({ label, value, onChange }) {
 					<SelectValue />
 				</SelectTrigger>
 				<SelectContent>
-					{THEME_FONTS.map((font) => (
-						<SelectItem key={font.id} value={font.id}>
-							<span style={{ fontFamily: getFontStack(font) }} className="text-[15px]">
-								{font.name}
-							</span>
-						</SelectItem>
+					{FONT_GROUPS.map(({ label: groupLabel, fonts }, index) => (
+						<SelectGroup key={groupLabel}>
+							{index > 0 && <SelectSeparator />}
+							<SelectLabel>{groupLabel}</SelectLabel>
+							{fonts.map((font) => (
+								<SelectItem key={font.id} value={font.id}>
+									<span style={{ fontFamily: getFontStack(font) }} className="text-[15px]">
+										{font.name}
+									</span>
+								</SelectItem>
+							))}
+						</SelectGroup>
 					))}
 				</SelectContent>
 			</Select>
@@ -368,6 +374,12 @@ export function Segmented({ label, value, options, onChange, size = "default" })
 		</div>
 	);
 }
+
+// Fonts Ostro serves, which Gmail and Outlook replace with a standard one, then the standard ones every device has.
+const FONT_GROUPS = [
+	{ label: "Web fonts", fonts: THEME_FONTS.filter(isServedFont) },
+	{ label: "Standard fonts", fonts: THEME_FONTS.filter((font) => !isServedFont(font)) },
+];
 
 const COLOR_LABELS = { background: "Page", text: "Text", accent: "Accent", emailPage: "Email page" };
 const APPEARANCES = {

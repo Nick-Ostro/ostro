@@ -3,7 +3,7 @@ import ArticleHelp from "@/components/ArticleHelp";
 import FigureHelp from "@/components/FigureHelp";
 import LinkApp from "@/components/LinkApp";
 import { getHelpHref, getHelpPageMetadata } from "@/lib/help";
-import { THEME_FONTS } from "@/lib/theme-fonts";
+import { THEME_FONTS, isServedFont } from "@/lib/theme-fonts";
 import { THEME_PRESETS } from "@/lib/themes";
 
 export const metadata = getHelpPageMetadata("design");
@@ -54,8 +54,16 @@ export default function DesignPage() {
 					needs it. When the accent is too light to read as text, links keep the text color and the accent underlines them.
 				</li>
 				<li>
-					<strong>Fonts</strong>: one for headings and one for text, out of {THEME_FONTS.length}:{" "}
-					{THEME_FONTS.map(({ name }) => name).join(", ")}.
+					<strong>Fonts</strong>: one for headings and one for text. Web fonts:{" "}
+					{THEME_FONTS.filter(isServedFont)
+						.map(({ name }) => name)
+						.join(", ")}
+					. Your website and Apple Mail show them, while Gmail and Outlook show a standard font in their place. Standard fonts,
+					on every device, so every inbox shows them as they are:{" "}
+					{THEME_FONTS.filter((font) => !isServedFont(font))
+						.map(({ name }) => name)
+						.join(", ")}
+					.
 				</li>
 				<li>
 					<strong>Heading weight</strong>: from regular to black, as far as the heading font goes.

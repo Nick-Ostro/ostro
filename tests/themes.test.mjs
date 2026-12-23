@@ -395,3 +395,17 @@ test("an email's page is light gray, or black in dark mode, until it's set, and 
 	assert.equal(getEmailTheme(resolveTheme(null)).page, "#f4f4f5");
 	assert.deepEqual(normalizeTheme({ preset: "garden", lightColors: { emailPage: "red" } }), { preset: "garden" });
 });
+
+test("a standard font, installed on readers' devices, is named as it is everywhere and never loaded", async () => {
+	const { getThemeStyleSheet } = await import("../lib/themes.js");
+	const theme = { preset: "garden", fonts: { heading: "georgia", body: "calibri" } };
+	assert.deepEqual(normalizeTheme(theme), theme);
+	const resolved = resolveTheme(theme);
+	const email = getEmailTheme(resolved, "https://app.example.com");
+	assert.equal(email.fonts.body, "Calibri,Carlito,'Segoe UI',Arial,sans-serif");
+	assert.equal(email.fonts.heading, "Georgia,'Times New Roman',Times,serif");
+	assert.equal(email.fonts.faces, "", "nothing to download");
+	assert.equal(email.fonts.outlookBody, "Calibri,Carlito,'Segoe UI',Arial,sans-serif", "Outlook keeps it");
+	assert.doesNotMatch(getThemeStyleSheet(resolved), /@font-face/);
+	assert.equal(resolveTheme({ preset: "garden", fonts: { heading: "arial" }, headingWeight: 800 }).headingWeight, 700, "its bold is its heaviest");
+});
