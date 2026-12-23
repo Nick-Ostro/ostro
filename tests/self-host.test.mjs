@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { after, before, beforeEach, describe, test } from "node:test";
 import mongoose from "mongoose";
-import { addAuthor, addVerifiedDomain, as, callApi, catchRedirect, form, jsonRequest, mockStripe, platformEmails, signIn, startTestApp, withEnv } from "./helpers/app.mjs";
+import { addAuthor, addVerifiedDomain, as, callApi, catchRedirect, form, jsonRequest, mockStripe, platformEmails, signIn, startTestApp, waitOutCodeCooldown, withEnv } from "./helpers/app.mjs";
 import { flushAfter } from "./stubs/next-server.mjs";
 import { published } from "./stubs/qstash.mjs";
 
@@ -240,6 +240,7 @@ describe("sign-in allowlist", () => {
 		const emailsBefore = platformEmails.length;
 		for (const email of ["owner@example.com", "anyone@team.example.org", "admin@example.com", "Owner@Example.com"]) {
 			const visitor = { jar: new Map(), ip: `198.51.100.${10 + nextId++}` };
+			waitOutCodeCooldown(email);
 			assert.deepEqual(await as(visitor, () => m.signin.sendSigninCode(null, form({ email }))), { email: email.toLowerCase() }, email);
 		}
 		assert.equal(platformEmails.length - emailsBefore, 4);

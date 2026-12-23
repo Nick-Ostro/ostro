@@ -23,11 +23,14 @@ const CODES_PER_EMAIL = { name: "signin-code-email", limit: 5, window: "15 m" };
 // A script that waits out the limits above still can't mail one inbox all day.
 const DAILY_CODES_PER_IP = { name: "signin-code-ip-day", limit: 30, window: "1 d" };
 const DAILY_CODES_PER_EMAIL = { name: "signin-code-email-day", limit: 10, window: "1 d" };
+// One code a minute per inbox. The page counts the minute down too (components/FormSignin.jsx).
+const CODE_COOLDOWN = { name: "signin-code-email-wait", limit: 1, window: "60 s" };
 // Each code also dies after 3 wrong tries (Better Auth's emailOTP).
 const CHECKS_PER_IP = { name: "signin-check-ip", limit: 30, window: "15 m" };
 // The review address's code never changes (lib/config.js getReviewSignin), so its wrong tries also count over a month.
 const REVIEW_MISSES = { name: "signin-review-misses", limit: 20, window: "30 d" };
 const CODE_PATTERN = /^\d{6}$/;
+const COOLDOWN_MESSAGE = "A code is on its way. You can ask for a new one in a minute.";
 const CODE_FAILED_MESSAGE = "Couldn't send the code. Try again in a minute.";
 const OAUTH_EXPIRED_MESSAGE = "This sign-in link expired. Go back to the app and connect Ostro again.";
 const WRONG_CODE_MESSAGE = "This code is wrong or expired";
@@ -43,6 +46,9 @@ export async function sendSigninCode(_state, formData) {
 	const ip = getClientIp(await headers());
 	// Counted per inbox: every dot and +tag of a Gmail address reaches the same one (lib/email-aliases.js).
 	const inbox = getCanonicalEmail(email) ?? email;
+	// Its last code is still on its way: the page goes back to it, and its error says why no new one came. Only an
+	// address that got a code has a minute to wait, so this tells nobody what the allowlist takes.
+	if ((await countLeft({ ...CODE_COOLDOWN, key: inbox })) === 0 && isEmailAllowed(email)) return { email, error: COOLDOWN_MESSAGE };
 	if ((await isRateLimited({ ...CODES_PER_IP, key: ip })) || (await isRateLimited({ ...CODES_PER_EMAIL, key: inbox }))) {
 		return { error: "Too many codes. Try again in 15 minutes." };
 	}
@@ -61,6 +67,8 @@ export async function sendSigninCode(_state, formData) {
 		console.error("[signin] Could not send a code:", error.message);
 		return { error: CODE_FAILED_MESSAGE };
 	}
+	// Counted once it's sent, so a send that failed can be tried again straight away.
+	await isRateLimited({ ...CODE_COOLDOWN, key: inbox });
 	return { email };
 }
 

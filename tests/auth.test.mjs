@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import mongoose from "mongoose";
-import { anonymous, as, catchNotFound, catchRedirect, form, platformEmails, signIn, startTestApp, withEnv } from "./helpers/app.mjs";
+import { anonymous, as, catchNotFound, catchRedirect, form, platformEmails, signIn, startTestApp, waitOutCodeCooldown, withEnv } from "./helpers/app.mjs";
 
 let app;
 let auth;
@@ -51,18 +51,64 @@ test("sign-in codes go out through Resend and are stored hashed", async () => {
 	assert.equal(stored.value.includes(code), false, "the code itself isn't in the database");
 });
 
-test("an inbox gets 5 codes every 15 minutes, whatever dots or +tags its address takes", async () => {
-	const emailsBefore = platformEmails.length;
-	const addresses = ["jane.doe@gmail.com", "janedoe+1@gmail.com", "j.a.n.e.d.o.e@googlemail.com", "janedoe+2@gmail.com", "Jane.Doe+3@gmail.com"];
-	for (const [index, email] of addresses.entries()) {
-		const visitor = { jar: new Map(), ip: `198.51.100.${150 + index}` };
-		assert.deepEqual(await as(visitor, () => actions.sendSigninCode(null, form({ email }))), { email: email.toLowerCase() }, email);
+// Date.now moves on by minutes; it's put back when the test ends.
+function useFakeClock() {
+	const realNow = Date.now;
+	let offset = 0;
+	Date.now = () => realNow() + offset;
+	return { wait: (minutes) => (offset += minutes * 60_000), restore: () => (Date.now = realNow) };
+}
+
+test("an inbox gets one code a minute: asking again sooner goes back to the code it has, and a send that failed doesn't count", async () => {
+	const clock = useFakeClock();
+	const ask = (email, ip = "198.51.100.170") => as({ jar: new Map(), ip }, () => actions.sendSigninCode(null, form({ email })));
+	try {
+		const emailsBefore = platformEmails.length;
+		assert.deepEqual(await ask("minute@example.com"), { email: "minute@example.com" });
+		const tooSoon = { email: "minute@example.com", error: "A code is on its way. You can ask for a new one in a minute." };
+		assert.deepEqual(await ask("minute@example.com", "198.51.100.171"), tooSoon, "from another network too");
+		assert.deepEqual(await ask("Minute+again@example.com"), { email: "minute+again@example.com" }, "only Gmail's +tags reach the same inbox");
+		clock.wait(0.5);
+		assert.deepEqual(await ask("minute@example.com"), tooSoon, "half a minute later");
+		assert.equal(platformEmails.length - emailsBefore, 2);
+		clock.wait(0.55);
+		assert.deepEqual(await ask("minute@example.com"), { email: "minute@example.com" }, "a minute later");
+
+		assert.deepEqual(await ask("j.ane.smith@gmail.com"), { email: "j.ane.smith@gmail.com" });
+		assert.deepEqual(await ask("janesmith+x@gmail.com"), { email: "janesmith+x@gmail.com", error: tooSoon.error }, "the same Gmail inbox");
+
+		const previousKey = process.env.RESEND_API_KEY;
+		delete process.env.RESEND_API_KEY;
+		try {
+			assert.equal((await ask("failed@example.com")).error, "Couldn't send the code. Try again in a minute.");
+		} finally {
+			process.env.RESEND_API_KEY = previousKey;
+		}
+		assert.deepEqual(await ask("failed@example.com"), { email: "failed@example.com" }, "straight after a send that failed");
+	} finally {
+		clock.restore();
 	}
-	const sixth = { jar: new Map(), ip: "198.51.100.160" };
-	assert.deepEqual(await as(sixth, () => actions.sendSigninCode(null, form({ email: "janedoe+4@gmail.com" }))), {
-		error: "Too many codes. Try again in 15 minutes.",
-	});
-	assert.equal(platformEmails.length - emailsBefore, 5);
+});
+
+test("an inbox gets 5 codes every 15 minutes, whatever dots or +tags its address takes", async () => {
+	const clock = useFakeClock();
+	try {
+		const emailsBefore = platformEmails.length;
+		const addresses = ["jane.doe@gmail.com", "janedoe+1@gmail.com", "j.a.n.e.d.o.e@googlemail.com", "janedoe+2@gmail.com", "Jane.Doe+3@gmail.com"];
+		for (const [index, email] of addresses.entries()) {
+			const visitor = { jar: new Map(), ip: `198.51.100.${150 + index}` };
+			assert.deepEqual(await as(visitor, () => actions.sendSigninCode(null, form({ email }))), { email: email.toLowerCase() }, email);
+			clock.wait(1.1);
+		}
+		const sixth = { jar: new Map(), ip: "198.51.100.160" };
+		assert.deepEqual(await as(sixth, () => actions.sendSigninCode(null, form({ email: "janedoe+4@gmail.com" }))), {
+			error: "Too many codes. Try again in 15 minutes.",
+		});
+		const codes = platformEmails.slice(emailsBefore).filter(({ to }) => to.some((address) => address.includes("@g")));
+		assert.equal(codes.length, 5);
+	} finally {
+		clock.restore();
+	}
 });
 
 test("an inbox gets 10 codes a day and a network 30, however slowly they're asked for", async () => {
@@ -75,7 +121,10 @@ test("an inbox gets 10 codes a day and a network 30, however slowly they're aske
 	try {
 		let nextIp = 0;
 		for (let round = 0; round < 2; round++) {
-			for (let index = 0; index < 5; index++) assert.deepEqual(await ask("daily@example.com", `192.0.2.${++nextIp}`), { email: "daily@example.com" });
+			for (let index = 0; index < 5; index++) {
+				assert.deepEqual(await ask("daily@example.com", `192.0.2.${++nextIp}`), { email: "daily@example.com" });
+				wait(1.1);
+			}
 			wait(16);
 		}
 		assert.deepEqual(await ask("daily@example.com", `192.0.2.${++nextIp}`), tooMany, "an 11th code the same day");
@@ -127,6 +176,7 @@ test("the app directories' review address signs in with its own code, mailed to 
 		assert.equal((await verify("246810")).error, "This code is wrong or expired", "3 wrong tries end the code");
 		assert.equal(reviewer.jar.size, 0);
 
+		waitOutCodeCooldown(reviewer.email);
 		assert.deepEqual(await send(), { email: reviewer.email });
 		assert.equal(await catchRedirect(verify("246810")), "/");
 		assert.equal((await as(reviewer, () => auth.getCurrentAccount())).user.email, reviewer.email);
@@ -137,6 +187,7 @@ test("the app directories' review address signs in with its own code, mailed to 
 
 		reviewer.jar.clear();
 		for (let miss = 4; miss < 20; miss++) assert.equal((await verify("000000")).error, "This code is wrong or expired");
+		waitOutCodeCooldown(reviewer.email);
 		assert.deepEqual(await send(), { email: reviewer.email });
 		assert.equal((await verify("246810")).error, "This code is wrong or expired", "20 wrong tries in a month stop the right one too");
 		assert.equal(reviewer.jar.size, 0);

@@ -3,6 +3,8 @@ import mongoose from "mongoose";
 import { runWithRequest } from "../stubs/next-headers.mjs";
 import { NotFoundError, RedirectError } from "../stubs/next-navigation.mjs";
 import { startMongo } from "./mongo.mjs";
+import { getCanonicalEmail } from "../../lib/email-aliases.js";
+import { forgetInMemory } from "../../lib/rate-limit.js";
 
 // Platform emails sent through Resend's API, newest last.
 export const platformEmails = [];
@@ -217,10 +219,16 @@ export function anonymous(run) {
 	return runWithRequest({ jar: new Map() }, run);
 }
 
+// Signing in again, or asking for another code, needs the minute between codes to pass first (app/signin/actions.js).
+export function waitOutCodeCooldown(email) {
+	forgetInMemory({ name: "signin-code-email-wait", key: getCanonicalEmail(email.toLowerCase()) ?? email.toLowerCase() });
+}
+
 // The real sign-in: a code by email (through the Resend API), then the code. country: the code Vercel gives its address.
 export async function signIn(email, { country } = {}) {
 	const { sendSigninCode, verifySigninCode } = await import("../../app/signin/actions.js");
 	const user = { email, jar: new Map(), ip: `198.51.100.${++visitor}`, country };
+	waitOutCodeCooldown(email);
 	const sent = await as(user, () => sendSigninCode(null, form({ email })));
 	assert.deepEqual(sent, { email: email.toLowerCase() });
 	const { subject } = platformEmails.findLast(({ to }) => to.includes(email.toLowerCase()));

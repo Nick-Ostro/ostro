@@ -309,7 +309,7 @@ describe("with Stripe", () => {
 
 		const { key } = await createKey(user);
 		const billing = await callApi("GET", "/api/v1/billing", { key });
-		assert.deepEqual(billing.body.plan, { id: "starter", name: "Starter", interval: "month", price: 29 });
+		assert.deepEqual(billing.body.plan, { id: "starter", name: "Starter", interval: "month", price: 49 });
 		assert.equal(billing.body.freePlan.id, "pro");
 		assert.equal(billing.body.currentPeriodEnd, new Date((NOW + 30 * DAY) * 1000).toISOString());
 

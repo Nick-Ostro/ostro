@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { ArrowRight, Loader2 } from "lucide-react";
 import { sendSigninCode, verifySigninCode } from "@/app/signin/actions";
 import BadgeLastUsed from "@/components/BadgeLastUsed";
@@ -9,6 +9,8 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
 const CODE_PATTERN = /^\d{6}$/;
+// The server refuses a new code to the same inbox for as long (app/signin/actions.js).
+const COOLDOWN_SECONDS = 60;
 
 // oauthQuery: the authorization request of an app connecting with OAuth, resumed once the code checks out. invitation:
 // { token, email } from a team invitation's link: the code goes to the address it went to, which stays as it is, and
@@ -18,7 +20,25 @@ export default function FormSignin({ next, oauthQuery, invitation = null, isLast
 	const [checked, verifyAction, isVerifying] = useActionState(verifySigninCode, null);
 	const [dismissed, setDismissed] = useState(null);
 	const email = sent?.email && sent !== dismissed ? sent.email : null;
+	const [resendAt, setResendAt] = useState(0);
+	const [now, setNow] = useState(0);
+	const secondsLeft = Math.max(0, Math.ceil((resendAt - now) / 1000));
 	const invitationField = invitation && <input type="hidden" name="invitation" value={invitation.token} />;
+
+	useEffect(() => {
+		if (!resendAt) return;
+		const timer = setInterval(() => {
+			setNow(Date.now());
+			if (Date.now() >= resendAt) clearInterval(timer);
+		}, 1000);
+		return () => clearInterval(timer);
+	}, [resendAt]);
+
+	// Each ask for a code starts the minute: one that fails to send goes back to the email, where it doesn't show.
+	function startCooldown() {
+		setNow(Date.now());
+		setResendAt(Date.now() + COOLDOWN_SECONDS * 1000);
+	}
 
 	function submitFullCode(event) {
 		if (isVerifying || !CODE_PATTERN.test(event.target.value.replace(/\s/g, ""))) return;
@@ -29,7 +49,7 @@ export default function FormSignin({ next, oauthQuery, invitation = null, isLast
 		// React empties the form once the action returns; sent.value puts back an address to send as it is or to fix.
 		const value = invitation?.email ?? sent?.value ?? dismissed?.email;
 		return (
-			<form action={sendAction} data-goal="signup_started" className="flex flex-col gap-3">
+			<form action={sendAction} onSubmit={startCooldown} data-goal="signup_started" className="flex flex-col gap-3">
 				{invitationField}
 				<Input
 					key={value}
@@ -79,6 +99,7 @@ export default function FormSignin({ next, oauthQuery, invitation = null, isLast
 					className="h-11 text-center font-mono text-lg tracking-[0.4em] tabular-nums"
 				/>
 				{checked?.error && <p className="text-sm text-destructive">{checked.error}</p>}
+				{!checked?.error && sent.error && <p className="text-sm text-muted-foreground">{sent.error}</p>}
 				<Button type="submit" size="lg" disabled={isVerifying} className="h-11">
 					{isVerifying ? <Loader2 className="animate-spin" /> : "Sign in"}
 				</Button>
@@ -93,15 +114,15 @@ export default function FormSignin({ next, oauthQuery, invitation = null, isLast
 						Use another email
 					</button>
 				)}
-				<form action={sendAction}>
+				<form action={sendAction} onSubmit={startCooldown}>
 					<input type="hidden" name="email" value={email} />
 					{invitationField}
 					<button
 						type="submit"
-						disabled={isSending}
-						className="text-muted-foreground transition-colors duration-150 hover:text-foreground disabled:opacity-50"
+						disabled={isSending || secondsLeft > 0}
+						className="text-muted-foreground tabular-nums transition-colors duration-150 hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
 					>
-						{isSending ? "Sending…" : "Send a new code"}
+						{isSending ? "Sending…" : secondsLeft > 0 ? `Send a new code in ${secondsLeft}s` : "Send a new code"}
 					</button>
 				</form>
 			</div>

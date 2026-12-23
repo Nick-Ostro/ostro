@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import mongoose from "mongoose";
 import { getAliasPattern, getCanonicalEmail } from "../lib/email-aliases.js";
-import { as, catchRedirect, form, platformEmails, signIn, startTestApp, withEnv } from "./helpers/app.mjs";
+import { as, catchRedirect, form, platformEmails, signIn, startTestApp, waitOutCodeCooldown, withEnv } from "./helpers/app.mjs";
 import { domainsUnknown, domainsWithoutMail } from "./stubs/mail-domains.mjs";
 
 test("an address's inbox: Gmail ignores dots and +tags, these providers +tags, Yahoo -tags", () => {
@@ -36,6 +36,7 @@ describe("sign-ups on Ostro", () => {
 
 	// The sign-in form, step by step: { email } once the code is out, then where it leads or why not.
 	async function signUp(email, person = visitor(email)) {
+		waitOutCodeCooldown(email);
 		const sent = await as(person, () => m.signin.sendSigninCode(null, form({ email })));
 		if (sent.error) return sent;
 		const code = platformEmails.findLast(({ to }) => to.includes(email)).subject.slice(0, 6);

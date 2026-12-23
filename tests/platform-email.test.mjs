@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
-import { activate, addVerifiedDomain, as, catchRedirect, form, platformEmails, signIn, startTestApp, withEnv } from "./helpers/app.mjs";
+import { activate, addVerifiedDomain, as, catchRedirect, form, platformEmails, signIn, startTestApp, waitOutCodeCooldown, withEnv } from "./helpers/app.mjs";
 import { POSTSHIBA, POSTSHIBA_ENV, createFakePostshiba } from "./helpers/postshiba.mjs";
 import { platformSent, sent as sesEmails } from "./stubs/ses.mjs";
 
@@ -22,6 +22,7 @@ let visitors = 0;
 
 function requestCode(email) {
 	const visitor = { jar: new Map(), ip: `203.0.113.${++visitors}` };
+	waitOutCodeCooldown(email);
 	return as(visitor, () => m.signin.sendSigninCode(null, form({ email })));
 }
 
