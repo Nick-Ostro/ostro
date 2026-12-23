@@ -198,9 +198,9 @@ describe("blocking", () => {
 		const [toAdmins] = emailsTo(emailsBefore, "admin@example.com", "[Ostro] Action needed: Account blocked");
 		assert.ok(toAdmins.text.includes(`(limit 0.30%). Its plan isn't billed until it's unblocked, and ends on ${planEnds} if it's still blocked.`), toAdmins.text);
 
-		assert.deepEqual(getPlanDetails(account), ["€29 per month", "Not billed while blocked", `Ends ${planEnds} unless unblocked`]);
+		assert.deepEqual(getPlanDetails(account), ["€49 per month", "Not billed while blocked", `Ends ${planEnds} unless unblocked`]);
 		const canceledSooner = new Date(Date.now() + 5 * DAY_MS);
-		assert.deepEqual(getPlanDetails({ ...account, cancelAt: canceledSooner }), ["€29 per month", `Ends ${formatDate(canceledSooner)}`], "a cancel that comes first");
+		assert.deepEqual(getPlanDetails({ ...account, cancelAt: canceledSooner }), ["€49 per month", `Ends ${formatDate(canceledSooner)}`], "a cancel that comes first");
 		assert.match(renderToStaticMarkup(createElement(BannerBlocked, { account })), /Nothing is sent or billed until it&#x27;s unblocked/);
 		const billing = await callApi("GET", "/api/v1/billing", { key: user.key });
 		assert.deepEqual([billing.status, billing.body.status, billing.body.isActive, billing.body.billingPaused], [200, "blocked", true, true]);
@@ -280,7 +280,7 @@ describe("unblocking", () => {
 		const renewal = account.currentPeriodEnd.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 		const [toOwner] = emailsTo(emailsBefore, "resumed@example.com", "[Ostro] Account unblocked");
 		assert.ok(toOwner.text.startsWith(`Account unblocked\nYour account can send again. Your plan is billed again from its renewal on ${renewal}.\nhttp://localhost:3000/`), toOwner.text);
-		assert.deepEqual(getPlanDetails(account), ["€29 per month", `Renews ${renewal}`]);
+		assert.deepEqual(getPlanDetails(account), ["€49 per month", `Renews ${renewal}`]);
 	});
 
 	test("after a skipped renewal, the plan starts a new month that day, charged once", async () => {

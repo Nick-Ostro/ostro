@@ -38,8 +38,8 @@ test("the two plans match the spec: prices in euros, emails a month and subscrib
 	assert.deepEqual(
 		PLANS.map((plan) => [plan.id, plan.name, getPrice(plan, "month"), getPrice(plan, "year"), plan.emailsPerMonth, plan.subscribers]),
 		[
-			["starter", "Starter", 29, 290, 25_000, 12_500],
-			["pro", "Pro", 79, 790, 100_000, 50_000],
+			["starter", "Starter", 49, 490, 25_000, 12_500],
+			["pro", "Pro", 149, 1490, 100_000, 50_000],
 		]
 	);
 	assert.equal(getPlan("pro").name, "Pro");

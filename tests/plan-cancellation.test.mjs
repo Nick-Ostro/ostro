@@ -330,7 +330,7 @@ describe("the cancel page", () => {
 		}
 		assert.ok(page.includes("Remind me instead"), "with no reason picked, the reminder");
 		const { offers } = await m.cancellation.getCancelPreview(await account(user));
-		assert.deepEqual(offers.smallerPlan, { id: "starter", name: "Starter", interval: "month", price: 29 }, "4 subscribers fit Starter");
+		assert.deepEqual(offers.smallerPlan, { id: "starter", name: "Starter", interval: "month", price: 49 }, "4 subscribers fit Starter");
 	});
 
 	test("a plan that never sent an issue shows what's left of its month instead", async () => {
@@ -385,7 +385,7 @@ describe("what its owner hears", () => {
 		const renews = m.format.formatDate(user.account.currentPeriodEnd);
 		const emails = emailsTo(user, since);
 		assert.deepEqual(emails.map(({ subject }) => subject), [`[Ostro] Your plan renews on ${renews}`]);
-		assert.ok(emails[0].text.includes("€29") && emails[0].text.includes("Cancel plan"), emails[0].text);
+		assert.ok(emails[0].text.includes("€49") && emails[0].text.includes("Cancel plan"), emails[0].text);
 	});
 });
 

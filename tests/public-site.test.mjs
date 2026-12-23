@@ -277,8 +277,8 @@ describe("pricing", () => {
 	test("the price per 1,000 emails is a month's price over the plan's emails, yearly plans spread over 12 months", () => {
 		const { PLANS, getPricePerThousand } = m.plans;
 		const perThousand = (interval) => PLANS.map((plan) => m.format.formatPriceCents(getPricePerThousand(plan, interval)));
-		assert.deepEqual(perThousand("month"), ["€1.16", "€0.79"]);
-		assert.deepEqual(perThousand("year"), ["€0.97", "€0.66"]);
+		assert.deepEqual(perThousand("month"), ["€1.96", "€1.49"]);
+		assert.deepEqual(perThousand("year"), ["€1.63", "€1.24"]);
 	});
 });
 

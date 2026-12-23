@@ -90,12 +90,12 @@ describe("Pro without its prices in Stripe", () => {
 		assert.deepEqual(pricing.plans.map(({ id }) => id), ["starter"]);
 		assert.equal(pricing.initialIndex, 0, "a plan that isn't on sale doesn't start the slider");
 		const slider = await render(m.ListPricing, {});
-		assert.ok(slider.includes("€29") && slider.includes('aria-label="25,000 emails a month"'), "Starter is the only step");
-		assert.ok(!slider.includes("€79") && !slider.includes('aria-label="100,000 emails a month"'), "Pro isn't a step");
+		assert.ok(slider.includes("€49") && slider.includes('aria-label="25,000 emails a month"'), "Starter is the only step");
+		assert.ok(!slider.includes("€149") && !slider.includes('aria-label="100,000 emails a month"'), "Pro isn't a step");
 
 		const bigList = { onboarding: { listSize: "more" } };
 		assert.equal(m.onboarding.getRecommendedPlanId(bigList, plans), "starter", "Over 20,000 gets the largest plan on sale");
-		assert.match(await render(m.BannerPlan, { account: bigList, plans }), /Starter fits your list, at €29 a month/);
+		assert.match(await render(m.BannerPlan, { account: bigList, plans }), /Starter fits your list, at €49 a month/);
 
 		const buyer = await signIn("no-pro@example.com");
 		assert.equal(await checkout(buyer, "pro"), "/billing?interval=year", "the plan buttons lead to billing");
@@ -154,11 +154,11 @@ describe("Pro with its prices in Stripe", () => {
 				["Pro", "100,000", "100K", "50,000"],
 			]
 		);
-		assert.deepEqual(stops.map(({ prices }) => prices.month.price), ["€29", "€79"]);
-		assert.deepEqual(stops.map(({ prices }) => prices.year.price), ["€290", "€790"]);
+		assert.deepEqual(stops.map(({ prices }) => prices.month.price), ["€49", "€149"]);
+		assert.deepEqual(stops.map(({ prices }) => prices.year.price), ["€490", "€1,490"]);
 		assert.deepEqual(
 			[stops[1].prices.month.perThousand, stops[1].prices.year.perThousand, stops[1].prices.year.monthly],
-			["€0.79", "€0.66", "€65.83"]
+			["€1.49", "€1.24", "€124.17"]
 		);
 		assert.equal(stops[1].prices.year.href, "/billing/checkout?plan=pro&interval=year");
 		const bars = stops.map(({ bar }) => bar);
@@ -166,10 +166,10 @@ describe("Pro with its prices in Stripe", () => {
 		assert.ok(bars[0] < bars[1], `Pro's bar is taller: ${bars.join(", ")}`);
 
 		const slider = await render(m.ListPricing, {});
-		assert.ok(slider.includes("€79") && slider.includes('aria-label="100,000 emails a month"'));
+		assert.ok(slider.includes("€149") && slider.includes('aria-label="100,000 emails a month"'));
 		const bigList = { onboarding: { listSize: "more" } };
 		assert.equal(m.onboarding.getRecommendedPlanId(bigList, plans), "pro", "Over 20,000 gets Pro");
-		assert.match(await render(m.BannerPlan, { account: bigList, plans }), /Pro fits your list, at €79 a month/);
+		assert.match(await render(m.BannerPlan, { account: bigList, plans }), /Pro fits your list, at €149 a month/);
 
 		const buyer = await signIn("pro-buyer@example.com");
 		assert.equal(await checkout(buyer, "pro"), "https://checkout.stripe.com/c/pay/cs_sale");

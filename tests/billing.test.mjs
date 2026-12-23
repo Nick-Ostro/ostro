@@ -18,10 +18,10 @@ function price(lookupKey, unitAmount, interval) {
 
 // Both plans' prices, at lib/plans.js's amounts. The last test makes Pro's monthly one disagree.
 const PRICES = {
-	ostro_starter_monthly: price("ostro_starter_monthly", 2900, "month"),
-	ostro_starter_yearly: price("ostro_starter_yearly", 29_000, "year"),
-	ostro_pro_monthly: price("ostro_pro_monthly", 7900, "month"),
-	ostro_pro_yearly: price("ostro_pro_yearly", 79_000, "year"),
+	ostro_starter_monthly: price("ostro_starter_monthly", 4900, "month"),
+	ostro_starter_yearly: price("ostro_starter_yearly", 49_000, "year"),
+	ostro_pro_monthly: price("ostro_pro_monthly", 14900, "month"),
+	ostro_pro_yearly: price("ostro_pro_yearly", 149_000, "year"),
 };
 
 function subscription({ id, accountId, customer, status = "active", lookupKey = "ostro_starter_monthly", start = NOW, end = NOW + 30 * DAY, ...rest }) {
@@ -320,7 +320,7 @@ describe("Pro", () => {
 		assert.deepEqual(m.plans.getAccountLimits(paid), { emails: 100_000, subscribers: 50_000 });
 		const { key } = await createKey(user, "Pro");
 		const billing = await callApi("GET", "/api/v1/billing", { key });
-		assert.deepEqual(billing.body.plan, { id: "pro", name: "Pro", interval: "year", price: 790 });
+		assert.deepEqual(billing.body.plan, { id: "pro", name: "Pro", interval: "year", price: 1490 });
 		assert.deepEqual([billing.body.usage.emailsLimit, billing.body.usage.subscribersLimit], [100_000, 50_000]);
 
 		subscriptions.set(id, subscription({ id, accountId: user.accountId, customer, lookupKey: "ostro_starter_monthly" }));
@@ -363,7 +363,7 @@ describe("early fraud warnings", () => {
 	const charges = new Map();
 
 	function charge(id, fields = {}) {
-		charges.set(id, { id, object: "charge", amount: 2900, amount_refunded: 0, refunded: false, disputed: false, customer: "cus_efw", payment_intent: `pi_${id}`, ...fields });
+		charges.set(id, { id, object: "charge", amount: 4900, amount_refunded: 0, refunded: false, disputed: false, customer: "cus_efw", payment_intent: `pi_${id}`, ...fields });
 	}
 
 	function warning(chargeId) {
@@ -419,14 +419,14 @@ describe("early fraud warnings", () => {
 		assert.equal(toAdmins.subject, "[Ostro] Action needed: Payment refunded after a fraud warning");
 		assert.ok(
 			toAdmins.text.includes(
-				`Account ${user.accountId}: the card's bank reported a €29.00 payment as fraud (made_with_stolen_card), and Ostro refunded it and ended the plan it paid for.`
+				`Account ${user.accountId}: the card's bank reported a €49.00 payment as fraud (made_with_stolen_card), and Ostro refunded it and ended the plan it paid for.`
 			),
 			toAdmins.text
 		);
 		const toOwner = emails.find(({ to }) => to.includes("fraud@example.com"));
 		assert.equal(toOwner.subject, "[Ostro] Your plan ended");
 		assert.ok(
-			toOwner.text.includes("Your card's bank reported a €29.00 payment to Ostro as unauthorized, so we refunded it and ended the plan it paid for."),
+			toOwner.text.includes("Your card's bank reported a €49.00 payment to Ostro as unauthorized, so we refunded it and ended the plan it paid for."),
 			toOwner.text
 		);
 
