@@ -269,8 +269,10 @@ export default function WritingPage() {
 				it to move the block: it lifts from its place, and a box its size shows where it lands, the blocks around gliding aside to
 				make room. Near
 				the top or the bottom of the screen the page scrolls, and so does your trackpad or mouse wheel, so a block can go anywhere in
-				the issue. It lands between blocks, or among a box&apos;s blocks when you hold it well inside the box, never inside a section, which moves as one block. Escape puts it back. Click the grip to
-				select the block. From the keyboard,{" "}
+				the issue. A block inside a box, a column or a section has its own grip, at its left edge, so it moves within it, to
+				another column or out into the issue. A block lands between blocks, or among a box&apos;s, a column&apos;s or a
+				section&apos;s blocks when you hold it inside one; boxes and sections only go in the issue itself. Escape puts it back.
+				Click the grip to select the block: the bar above it has Select the box, columns or section, for the one it&apos;s in. From the keyboard,{" "}
 				<kbd>⌘ Shift ↑</kbd> and{" "}
 				<kbd>⌘ Shift ↓</kbd> (<kbd>Ctrl</kbd> instead of <kbd>⌘</kbd> on Windows) move the block the cursor is in. Moves undo like any
 				other change.

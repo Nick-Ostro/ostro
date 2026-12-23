@@ -4,12 +4,15 @@ import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useEditorState } from "@tiptap/react";
 import { NodeSelection } from "@tiptap/pm/state";
-import { ArrowLeft, Copy, Minus, Trash2 } from "lucide-react";
+import { ArrowLeft, Copy, Minus, SquareDashedMousePointer, Trash2 } from "lucide-react";
 import { ButtonFormat } from "@/components/MenuFormat";
 import PanelColor, { getPanelColors } from "@/components/PanelColor";
 import { DIVIDER_THICKNESSES } from "@/lib/custom-styles";
 import { deleteBlock } from "@/lib/editor-undo-delete";
 import { cn } from "@/lib/utils";
+
+// What holds a block, and the name its select button gives it: columns are selected whole, not one column.
+const HOLDERS = { columns: "columns", callout: "box", section: "section" };
 
 // Pictures, buttons and columns have toolbars of their own (components/MenuImage.jsx, components/MenuButton.jsx,
 // components/BlockColumns.jsx).
@@ -34,6 +37,7 @@ export default function MenuBlock({ editor, newsletter }) {
 				pos: from,
 				isFocused: current.isFocused,
 				isDivider: node.type.name === "horizontalRule",
+				holder: findHolder(current.state.doc.resolve(from)),
 				color: node.attrs.color ?? null,
 				thickness: node.attrs.thickness ?? null,
 			};
@@ -124,6 +128,14 @@ export default function MenuBlock({ editor, newsletter }) {
 							<span aria-hidden="true" className="mx-0.5 h-5 w-px bg-border" />
 						</>
 					)}
+					{block.holder && (
+						<ButtonFormat
+							label={`Select the ${HOLDERS[block.holder.name]}`}
+							onClick={() => editor.chain().focus().setNodeSelection(block.holder.pos).run()}
+						>
+							<SquareDashedMousePointer />
+						</ButtonFormat>
+					)}
 					<ButtonFormat label="Duplicate (⌘D)" onClick={() => editor.chain().focus().duplicateBlock(pos).run()}>
 						<Copy />
 					</ButtonFormat>
@@ -135,4 +147,13 @@ export default function MenuBlock({ editor, newsletter }) {
 		</div>,
 		container
 	);
+}
+
+// The box, columns or section the block at $pos is in, nearest first: { name, pos }, or null in the issue itself.
+function findHolder($pos) {
+	for (let depth = $pos.depth; depth >= 1; depth -= 1) {
+		const { name } = $pos.node(depth).type;
+		if (HOLDERS[name]) return { name, pos: $pos.before(depth) };
+	}
+	return null;
 }

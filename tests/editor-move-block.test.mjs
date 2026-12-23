@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Schema } from "@tiptap/pm/model";
 import { EditorState, NodeSelection, TextSelection } from "@tiptap/pm/state";
-import { findDropIndex, getBoxChildStart, moveBlock, moveBlockIntoBox, moveBlockTo } from "../lib/editor-move-block.js";
+import { findDropIndex, findMovablePos, getChildStart, moveBlock, moveBlockTo, moveNodeTo } from "../lib/editor-move-block.js";
 
 // The editor's blocks, reduced to what moving them needs.
 const schema = new Schema({
@@ -12,6 +12,8 @@ const schema = new Schema({
 		image: { group: "block", atom: true, attrs: { src: { default: "" } }, toDOM: (node) => ["img", node.attrs] },
 		section: { group: "block", content: "(paragraph | image)+", toDOM: () => ["section", 0] },
 		callout: { group: "block", content: "block+", toDOM: () => ["div", 0] },
+		columns: { group: "block", content: "column{2,3}", toDOM: () => ["div", 0] },
+		column: { content: "(paragraph | image | callout)+", toDOM: () => ["div", 0] },
 		text: {},
 	},
 });
@@ -99,44 +101,81 @@ test("a section moves as one block, and a block dragged next to one lands beside
 	assert.equal(moved.selection.node.type.name, "section", "with its blocks, still selected");
 });
 
-test("a block dragged into a box lands among its blocks, from above it or below it, and stays selected", () => {
-	const box = () => schema.node("callout", null, [paragraph("in one"), paragraph("in two")]);
-	const doc = schema.node("doc", null, [paragraph("above"), box(), schema.node("image", { src: "a.png" })]);
+// Each block's text, a picture as "image", and what's inside boxes, columns and sections in brackets.
+function outline(node) {
+	const list = [];
+	node.forEach((child) => {
+		if (child.type.name === "image") list.push("image");
+		else if (child.isTextblock) list.push(child.textContent);
+		else list.push(`${child.type.name}[${outline(child).join(",")}]`);
+	});
+	return list;
+}
+
+test("a block dragged by its grip goes into a box, between columns and back out, and stays selected", () => {
+	const doc = schema.node("doc", null, [
+		paragraph("above"),
+		schema.node("callout", null, [paragraph("in box")]),
+		schema.node("columns", null, [
+			schema.node("column", null, [schema.node("image", { src: "a.png" }), paragraph("left")]),
+			schema.node("column", null, [paragraph("right")]),
+		]),
+	]);
 	const state = EditorState.create({ doc });
-	const contents = (current) => {
-		const names = [];
-		let found = null;
-		current.doc.forEach((node) => {
-			if (node.type.name === "callout") found = node;
-		});
-		found.forEach((node) => names.push(node.type.name === "image" ? "image" : node.textContent));
-		return names;
-	};
+	const box = doc.child(0).nodeSize;
+	const columns = box + doc.child(1).nodeSize;
+	const leftColumn = columns + 1;
+	const rightColumn = leftColumn + doc.child(2).child(0).nodeSize;
+	const image = leftColumn + 1;
 
-	const fromAbove = state.apply(moveBlockIntoBox(state, 0, 1, 1));
-	assert.equal(fromAbove.doc.childCount, 2);
-	assert.deepEqual(contents(fromAbove), ["in one", "above", "in two"]);
-	assert.ok(fromAbove.selection instanceof NodeSelection);
-	assert.equal(fromAbove.selection.node.textContent, "above");
+	const intoBox = state.apply(moveNodeTo(state, 0, box, 1));
+	assert.deepEqual(outline(intoBox.doc), ["callout[in box,above]", "columns[column[image,left],column[right]]"]);
+	assert.equal(intoBox.selection.node.textContent, "above");
 
-	const fromBelow = state.apply(moveBlockIntoBox(state, 2, 1, 2));
-	assert.deepEqual(contents(fromBelow), ["in one", "in two", "image"]);
-	assert.equal(fromBelow.selection.node.type.name, "image");
+	const across = state.apply(moveNodeTo(state, image, rightColumn, 0));
+	assert.deepEqual(outline(across.doc), ["above", "callout[in box]", "columns[column[left],column[image,right]]"]);
+	assert.equal(across.selection.node.type.name, "image");
 
-	assert.equal(getBoxChildStart(doc, 1, 0), doc.child(0).nodeSize + 1);
+	const out = state.apply(moveNodeTo(state, image, -1, 0));
+	assert.deepEqual(outline(out.doc)[0], "image");
+
+	const lastOut = state.apply(moveNodeTo(state, rightColumn + 1, -1, 3));
+	assert.deepEqual(outline(lastOut.doc), ["above", "callout[in box]", "columns[column[image,left],column[]]", "right"], "a column it leaves keeps an empty line");
+	assert.equal(lastOut.doc.child(2).child(1).child(0).type.name, "paragraph");
+
+	assert.equal(getChildStart(doc, rightColumn, 0), rightColumn + 1);
+	assert.equal(getChildStart(doc, -1, 1), box);
 });
 
-test("a box, a section or a block that isn't one doesn't take a drop into a box", () => {
+test("a box, a section or columns don't go where they can't, and nothing moves to where it is", () => {
 	const doc = schema.node("doc", null, [
 		schema.node("callout", null, [paragraph("a")]),
 		schema.node("callout", null, [paragraph("b")]),
 		schema.node("section", null, [paragraph("c")]),
-		paragraph("d"),
+		schema.node("columns", null, [schema.node("column", null, [paragraph("d")]), schema.node("column", null, [paragraph("e")])]),
 	]);
 	const state = EditorState.create({ doc });
-	assert.equal(moveBlockIntoBox(state, 0, 1, 0), null, "a box into a box");
-	assert.equal(moveBlockIntoBox(state, 2, 1, 0), null, "a section into a box");
-	assert.equal(moveBlockIntoBox(state, 3, 2, 0), null, "into a section");
-	assert.equal(moveBlockIntoBox(state, 3, 3, 0), null, "into itself");
-	assert.equal(moveBlockIntoBox(state, 3, 0, 5), null, "past the box's end");
+	const second = doc.child(0).nodeSize;
+	const section = second + doc.child(1).nodeSize;
+	const columns = section + doc.child(2).nodeSize;
+	assert.equal(moveNodeTo(state, 0, second, 0), null, "a box into a box");
+	assert.equal(moveNodeTo(state, section, second, 0), null, "a section into a box");
+	assert.equal(moveNodeTo(state, columns, columns + 1, 0), null, "into itself");
+	assert.equal(moveNodeTo(state, columns, section, 0), null, "into a section that doesn't take columns");
+	assert.equal(moveNodeTo(state, 0, -1, 0), null, "where it is");
+	assert.equal(moveNodeTo(state, 0, -1, 1), null, "right after itself");
+	assert.equal(moveNodeTo(state, 0, second, 9), null, "past the box's end");
+});
+
+test("the grip's block is the innermost the pointer is in: in a box or a column, its own; a list, a picture or columns whole", () => {
+	const doc = schema.node("doc", null, [
+		schema.node("callout", null, [paragraph("in box")]),
+		schema.node("columns", null, [schema.node("column", null, [schema.node("image", { src: "a.png" })]), schema.node("column", null, [paragraph("right")])]),
+	]);
+	const box = 0;
+	const columns = doc.child(0).nodeSize;
+	assert.equal(findMovablePos(doc, { pos: 3, inside: -1 }), 1, "the box's paragraph");
+	assert.equal(findMovablePos(doc, { pos: box, inside: box }), box, "the box from its own space");
+	assert.equal(findMovablePos(doc, { pos: columns + 2, inside: columns + 2 }), columns + 2, "the picture in a column");
+	assert.equal(findMovablePos(doc, { pos: columns + 1, inside: columns + 1 }), columns, "a column's space: the columns");
 });
