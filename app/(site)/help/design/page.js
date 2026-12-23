@@ -47,7 +47,7 @@ export default function DesignPage() {
 					<strong>Colors</strong>: the page, the text and the accent, for buttons and links, in light and in dark, and the
 					email page. In emails, the page color fills a column 600 pixels wide, from top to bottom, and the email page is
 					around it: light gray in light mode and black in dark mode until you pick another. On a phone, the column fills
-					the screen. On Auto, the
+					the screen. The editor shows your issues in these colors and fonts too, as your emails have them. On Auto, the
 					light and the dark ones show together, and the website and the email show the mode of the ones you change. The sun and
 					the moon above them switch it too, without changing anything. Every other shade comes from the page, the text and the accent. An accent
 					changed in one mode only, like your brand&apos;s color, follows into the other, a little lighter or darker where its page

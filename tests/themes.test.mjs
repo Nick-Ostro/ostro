@@ -409,3 +409,14 @@ test("a standard font, installed on readers' devices, is named as it is everywhe
 	assert.doesNotMatch(getThemeStyleSheet(resolved), /@font-face/);
 	assert.equal(resolveTheme({ preset: "garden", fonts: { heading: "arial" }, headingWeight: 800 }).headingWeight, 700, "its bold is its heaviest");
 });
+
+test("the editor shows an issue in the colors its emails are written in, transparent pictures on that background", async () => {
+	const { getEditorThemeStyle, getEditorFontFaceCss } = await import("../lib/themes.js");
+	const blue = getEditorThemeStyle({ preset: "garden", lightColors: { background: "#1a1a8c", text: "#ffffff" } });
+	assert.match(blue, /--background:#1a1a8c;--foreground:#ffffff;/);
+	assert.match(blue, /--image-backdrop:transparent;background:var\(--background\);color:var\(--foreground\)/);
+	assert.match(getEditorThemeStyle(null), /--background:#ffffff;--foreground:#0a0a0a;/, "Ostro's own theme in its light colors, as its emails");
+	assert.match(getEditorThemeStyle({ preset: "garden", appearance: "dark" }), /--background:#101914;/, "a dark-only theme in its dark colors");
+	assert.match(getEditorFontFaceCss({ preset: "garden", fonts: { body: "fraunces" } }), /@font-face\{font-family:'MC Fraunces'/);
+	assert.equal(getEditorFontFaceCss({ preset: "garden", fonts: { heading: "arial", body: "georgia" } }), "");
+});

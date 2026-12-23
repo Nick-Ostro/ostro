@@ -32,6 +32,7 @@ import { MergeTags, setEditorFields } from "@/lib/editor-merge-tags";
 import { TextAlign, TextColor, TextSize } from "@/lib/editor-text-style";
 import { Problems, findDocProblems, findProblem, revealProblem, setProblemSegments } from "@/lib/editor-problems";
 import { UndoDelete } from "@/lib/editor-undo-delete";
+import { getEditorFontFaceCss, getEditorThemeStyle } from "@/lib/themes";
 import { fieldTag } from "@/lib/merge-tags";
 import { toast } from "@/lib/toast";
 import { IMAGE_TYPES, IMAGE_TYPE_ERROR, getDisplaySize, prepareImage, uploadImage } from "@/lib/upload-image";
@@ -74,6 +75,8 @@ export default function EditorRich({
 	const unpin = useCallback(() => setPinned(null), []);
 	const segments = sections?.segments;
 	const segmentIds = useMemo(() => (segments ?? []).map(({ id }) => id), [segments]);
+	const themeStyle = useMemo(() => getEditorThemeStyle(newsletter?.theme), [newsletter?.theme]);
+	const fontFaces = useMemo(() => getEditorFontFaceCss(newsletter?.theme), [newsletter?.theme]);
 	const editor = useEditor({
 		immediatelyRender: false,
 		content,
@@ -129,7 +132,8 @@ export default function EditorRich({
 		],
 		editorProps: {
 			// With a mouse, the left padding holds the blocks' drag handle (lib/editor-block-handle.js).
-			attributes: { class: `prose-issue ${minHeight} px-5 py-5 outline-none [@media(pointer:fine)]:pl-12`, "aria-label": "Content" },
+			// It's drawn in the newsletter's theme, as its emails are.
+			attributes: { class: `prose-issue ${minHeight} px-5 py-5 outline-none [@media(pointer:fine)]:pl-12`, style: themeStyle, "aria-label": "Content" },
 			// In a button, ⌘K opens the button's own link (lib/editor-button.js).
 			handleKeyDown: (view, event) => {
 				const isLinkShortcut = (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k";
@@ -191,6 +195,7 @@ export default function EditorRich({
 
 	return (
 		<SectionsContext value={sections}>
+			{fontFaces && <style>{fontFaces}</style>}
 			<EditorContent editor={editor} className="relative @container/issue-editor" />
 			<GutterProblems
 				editor={editor}
