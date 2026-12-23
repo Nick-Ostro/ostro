@@ -858,6 +858,30 @@ html:has([data-campaign-steps], [data-automation-canvas]):not(:has([data-sidebar
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
   }
+  /* A row of social icons (lib/socials.js), centered unless it's aligned, wrapping on a narrow screen. */
+  & [data-socials] {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin: 2em 0;
+  }
+  & [data-socials][data-align="left"] {
+    justify-content: flex-start;
+  }
+  & [data-socials][data-align="right"] {
+    justify-content: flex-end;
+  }
+  & [data-socials] a {
+    display: block;
+    line-height: 0;
+  }
+  & [data-socials] img {
+    margin: 0;
+    border-radius: 0;
+    outline: none;
+    background: none;
+  }
   /* Columns (lib/columns.js) side by side, one under another on a phone. In the editor, the columns are in their node
      view's content (components/BlockColumns.jsx). */
   & [data-columns],

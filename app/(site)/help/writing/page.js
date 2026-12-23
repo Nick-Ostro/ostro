@@ -5,6 +5,7 @@ import LinkApp from "@/components/LinkApp";
 import { isCloud } from "@/lib/config";
 import { MAX_AUTHORS } from "@/lib/author-rules";
 import { BOX_LIMITS } from "@/lib/callouts";
+import { MAX_SOCIAL_ICONS } from "@/lib/socials";
 import { formatNumber } from "@/lib/format";
 import { getHelpHref, getHelpPageMetadata } from "@/lib/help";
 import { MAX_PRINTED_TEXT } from "@/lib/plain-values";
@@ -91,7 +92,8 @@ export default function WritingPage() {
 					lists, a quote, a divider (click it for its color and thickness), a picture, a <Link href={getHelpHref("writing", "videos")}>video</Link>, a{" "}
 					<Link href={getHelpHref("writing", "buttons")}>button</Link>, a{" "}
 					<Link href={getHelpHref("writing", "boxes")}>box</Link>, which sets blocks apart on a background,{" "}
-					<Link href={getHelpHref("writing", "columns")}>columns</Link>, which put blocks side by side, or <Link href={getHelpHref("writing", "html")}>your own HTML</Link>. Under them,
+					<Link href={getHelpHref("writing", "columns")}>columns</Link>, which put blocks side by side,{" "}
+					<Link href={getHelpHref("writing", "social-links")}>social links</Link>, or <Link href={getHelpHref("writing", "html")}>your own HTML</Link>. Under them,
 					Personalize has a <Link href={getHelpHref("writing", "sections")}>section for some readers</Link>, then the{" "}
 					<Link href={getHelpHref("writing", "first-name")}>first name and your own fields</Link>, and Add a field to make a new one
 					without leaving the issue. The arrow keys move through the menu. Keep typing after the slash to find any of them, like{" "}
@@ -226,6 +228,20 @@ export default function WritingPage() {
 			<p>
 				On a phone, in an email and on your website, the columns stack: the first on top, then the next. A picture fills its
 				column&apos;s width. Columns move as one block by their grip.
+			</p>
+
+			<h2 id="social-links">Social links</h2>
+			<p>
+				Type <kbd>/</kbd> and pick Social links for a row of icons that link to your profiles: Facebook, Instagram, TikTok, X,
+				YouTube, LinkedIn, WhatsApp, Threads, Pinterest, Snapchat, Tripadvisor, Spotify, your website or your email address.
+				It starts with the links in your newsletter&apos;s website settings, or Facebook, Instagram and TikTok to fill in.
+			</p>
+			<p>
+				Click the row for its bar: Links sets each icon&apos;s network and address and adds or removes icons, up to{" "}
+				{MAX_SOCIAL_ICONS}. Shape is a circle, rounded, square or the icon alone, in small, medium or large. The shape&apos;s
+				color and the icon&apos;s are your theme&apos;s text and background colors until you pick others, or each
+				network&apos;s own with Brand colors. An icon without an address shows faded, and emails and your website leave it
+				out. Every inbox shows the icons, as they&apos;re sent as pictures.
 			</p>
 
 			<h2 id="html">HTML blocks</h2>

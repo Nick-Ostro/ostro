@@ -397,7 +397,7 @@ function HintTap() {
 // On a phone's own screen: the message as its mail app opens it, edge to edge, with nothing drawn around it.
 function ViewEmail({ sender, subject, html, clicks }) {
 	return (
-		<div className="absolute inset-0 animate-fade-in overflow-y-auto overscroll-contain bg-white text-zinc-900">
+		<div className="absolute inset-0 animate-fade-in overflow-y-auto overscroll-contain bg-white text-zinc-900 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
 			<HeaderMessage sender={sender} name={sender.fromName || sender.name} subject={subject || "No subject"} className="pt-4" />
 			<FrameEmail html={html} clicks={clicks} />
 		</div>

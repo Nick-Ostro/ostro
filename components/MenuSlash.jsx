@@ -7,6 +7,7 @@ import { PluginKey } from "@tiptap/pm/state";
 import { ReactRenderer } from "@tiptap/react";
 import Suggestion from "@tiptap/suggestion";
 import {
+	AtSign,
 	CodeXml,
 	Columns2,
 	Heading,
@@ -509,6 +510,12 @@ const SLASH_ITEMS = [
 		keywords: "cta call to action link",
 		icon: MousePointerClick,
 		run: (chain) => chain.setNode("button"),
+	},
+	{
+		title: "Social links",
+		keywords: "socials icons facebook instagram tiktok linkedin youtube follow",
+		icon: AtSign,
+		run: (chain) => chain.insertSocials(),
 	},
 	{
 		title: "Columns",

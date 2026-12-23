@@ -74,7 +74,7 @@ test("the website draws columns from their attributes alone", () => {
 });
 
 // The other blocks a column takes, as stand-ins.
-const others = ["image", "button", "htmlBlock"].map((name) => Node.create({ name, group: "block", atom: true }));
+const others = ["image", "button", "socials", "htmlBlock"].map((name) => Node.create({ name, group: "block", atom: true }));
 const schema = getSchema([StarterKit, Callout, Columns, Column, ...others]);
 const paragraph = (text) => schema.node("paragraph", null, text ? [schema.text(text)] : []);
 const column = (...texts) => schema.node("column", null, texts.map(paragraph));

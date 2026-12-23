@@ -14,9 +14,9 @@ import { cn } from "@/lib/utils";
 // What holds a block, and the name its select button gives it: columns are selected whole, not one column.
 const HOLDERS = { columns: "columns", callout: "box", section: "section" };
 
-// Pictures, buttons and columns have toolbars of their own (components/MenuImage.jsx, components/MenuButton.jsx,
-// components/BlockColumns.jsx).
-const OWN_TOOLBARS = new Set(["image", "button", "columns"]);
+// Pictures, buttons, columns and social icons have toolbars of their own (components/MenuImage.jsx,
+// components/MenuButton.jsx, components/BlockColumns.jsx, components/BlockSocials.jsx).
+const OWN_TOOLBARS = new Set(["image", "button", "columns", "socials"]);
 
 // A block selected whole, as a click on its grip selects it (lib/editor-block-handle.js): a small bar above its left
 // edge to duplicate it or delete it, and for a divider, its color and thickness (lib/editor-divider.js). newsletter:

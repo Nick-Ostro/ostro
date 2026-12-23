@@ -7,7 +7,7 @@ import { Callout } from "../lib/editor-callout.js";
 import { Column, Columns } from "../lib/editor-columns.js";
 import { duplicateBlockAt, findDuplicateTarget } from "../lib/editor-duplicate.js";
 
-const others = ["image", "button", "htmlBlock"].map((name) => Node.create({ name, group: "block", atom: true, addAttributes: () => ({ src: { default: null } }) }));
+const others = ["image", "button", "socials", "htmlBlock"].map((name) => Node.create({ name, group: "block", atom: true, addAttributes: () => ({ src: { default: null } }) }));
 const schema = getSchema([StarterKit, Callout, Columns, Column, ...others]);
 const p = (text) => schema.node("paragraph", null, [schema.text(text)]);
 

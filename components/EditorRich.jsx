@@ -7,6 +7,7 @@ import { Placeholder } from "@tiptap/extensions";
 import StarterKit from "@tiptap/starter-kit";
 import { CalloutBlock } from "@/components/BlockCallout";
 import { ColumnsBlock } from "@/components/BlockColumns";
+import { SocialsBlock } from "@/components/BlockSocials";
 import { HtmlBlock, editHtmlBlock } from "@/components/BlockHtml";
 import { Section, SectionsContext } from "@/components/BlockSection";
 import { VideoBlock } from "@/components/BlockVideo";
@@ -102,6 +103,7 @@ export default function EditorRich({
 			TextAlign,
 			CalloutBlock.configure({ newsletter }),
 			ColumnsBlock,
+			SocialsBlock.configure({ newsletter }),
 			Column,
 			ButtonBlock.configure({ newsletter, onEditLink: () => setIsEditingButtonLink(true) }),
 			HtmlBlock.configure({ newsletter }),
@@ -131,9 +133,10 @@ export default function EditorRich({
 			MergeTagSuggestion.configure({ contactFields }),
 		],
 		editorProps: {
-			// With a mouse, the left padding holds the blocks' drag handle (lib/editor-block-handle.js).
+			// With a mouse, the left padding holds the blocks' drag handle (lib/editor-block-handle.js), and the right one
+			// matches it, so the issue sits in the middle as it does in its emails.
 			// It's drawn in the newsletter's theme, as its emails are.
-			attributes: { class: `prose-issue ${minHeight} px-5 py-5 outline-none [@media(pointer:fine)]:pl-12`, style: themeStyle, "aria-label": "Content" },
+			attributes: { class: `prose-issue ${minHeight} px-5 py-5 outline-none [@media(pointer:fine)]:px-12`, style: themeStyle, "aria-label": "Content" },
 			// In a button, ⌘K opens the button's own link (lib/editor-button.js).
 			handleKeyDown: (view, event) => {
 				const isLinkShortcut = (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k";
