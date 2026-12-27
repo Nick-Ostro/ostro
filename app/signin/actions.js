@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { findUserByEmail } from "@/lib/accounts";
 import { notifyActivity } from "@/lib/alerts";
-import { SIGNIN_NOT_ALLOWED_MESSAGE, SIGNUP_ERRORS, getAuth, getAuthCallContext, getSignupError, isGoogleEnabled, sendSigninCodeEmail } from "@/lib/auth";
+import { SIGNIN_NOT_ALLOWED_MESSAGE, SIGNUP_ERRORS, WAITLIST_MESSAGE, canJoinDuringWaitlist, getAuth, getAuthCallContext, getSignupError, isGoogleEnabled, sendSigninCodeEmail } from "@/lib/auth";
 import { isBotRequest } from "@/lib/bot-check";
 import { getReviewSignin, isCloud, isEmailAllowed } from "@/lib/config";
 import { getDomainLists } from "@/lib/domain-lists";
@@ -15,6 +15,7 @@ import { findDomainsWithoutMail } from "@/lib/mail-domains";
 import { isExpiredOAuthQuery, readOAuthQueryField } from "@/lib/oauth-rules";
 import { countLeft, getClientIp, isRateLimited } from "@/lib/rate-limit";
 import { rememberNewsletter } from "@/lib/selected-newsletter";
+import { siteExtensions } from "@/lib/site-extensions";
 import { acceptInvitation, findInvitation, isSameInbox } from "@/lib/team";
 import { normalizeEmail, toSafeNextPath } from "@/lib/validation";
 
@@ -59,6 +60,10 @@ export async function sendSigninCode(_state, formData) {
 	// From an invitation's link, only the address it went to joins: the form keeps it.
 	const invitation = await findInvitation(String(formData.get("invitation") ?? ""));
 	if (invitation && !isSameInbox(email, invitation.member.email)) return { error: "Sign in with the address your invitation went to" };
+	// While Ostro takes a waitlist, a new address gets no code unless it's invited: lib/auth.js refuses its account too.
+	if (isCloud() && siteExtensions.isWaitlist() && !invitation && !(await findUserByEmail(email)) && !(await canJoinDuringWaitlist(email))) {
+		return { error: WAITLIST_MESSAGE };
+	}
 	const problem = isCloud() && (await getAddressProblem(email));
 	if (problem) return problem;
 	try {

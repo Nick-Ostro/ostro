@@ -1,7 +1,7 @@
 import { getSessionCookie } from "better-auth/cookies";
 import { NextResponse } from "next/server";
 import { getArchiveHostUrl } from "@/lib/archive-hosts";
-import { isCloud } from "@/lib/config";
+import { getAppHost, getAppUrl, isCloud } from "@/lib/config";
 import { resolveArchiveHost } from "@/lib/host-routing";
 import { siteExtensions } from "@/lib/site-extensions";
 
@@ -70,6 +70,34 @@ const AUTHOR_PATH_PATTERN = /^\/authors\/([a-z0-9][a-z0-9-]{0,59})\/?$/;
 // Generated share images stay on the app domain, where social cards point: they're only PNGs.
 const ARCHIVE_IMAGE_PATH_PATTERN = /^\/archive\/[^/]+\/og$/;
 
+// What opens on the marketing site's own host (siteExtensions.siteHost): its pages, the help center, the docs and
+// what they load. The rest is the app's, so it goes on to the app's host.
+const SITE_HOST_PATHS = [
+	/^\/favicon\.ico$/,
+	/^\/(robots\.txt|sitemap\.xml|site\.webmanifest)$/,
+	/^\/opengraph-image(-\w+)?$/,
+	/^\/docs(\/.*)?$/,
+	/^\/help(\/.*)?$/,
+	/^\/search-index\.json$/,
+	/^\/llms(-full)?\.txt$/,
+	/^\/api\/health$/,
+];
+
+// The marketing site's host, given the request's: its landing page at /, its public pages, and a redirect to the
+// app's host for the rest. www. goes to the bare host. Null when the request isn't for it.
+function routeSiteHost(request, pathname) {
+	const { siteHost, landingPath, publicPages, isPublicPath } = siteExtensions;
+	const host = String(request.headers.get("host") ?? "").toLowerCase().replace(/:\d+$/, "");
+	if (!isCloud() || !siteHost || host === getAppHost() || (host !== siteHost && host !== `www.${siteHost}`)) return null;
+	if (host !== siteHost) return NextResponse.redirect(`https://${siteHost}${pathname}${request.nextUrl.search}`, 308);
+	if (pathname === "/" && landingPath) return rewriteTo(request, landingPath);
+	if (pathname === landingPath) return NextResponse.redirect(new URL("/", request.url), 308);
+	if (publicPages.includes(pathname) || isPublicPath(pathname) || SITE_HOST_PATHS.some((pattern) => pattern.test(pathname))) {
+		return NextResponse.next();
+	}
+	return NextResponse.redirect(`${getAppUrl()}${pathname}${request.nextUrl.search}`, 307);
+}
+
 function rewriteTo(request, pathname) {
 	const url = request.nextUrl.clone();
 	url.pathname = pathname;
@@ -79,6 +107,8 @@ function rewriteTo(request, pathname) {
 export async function proxy(request) {
 	const { pathname } = request.nextUrl;
 	if (pathname.startsWith(BOTID_PATH_PREFIX)) return NextResponse.next();
+	const siteResponse = routeSiteHost(request, pathname);
+	if (siteResponse) return siteResponse;
 
 	const { isArchiveHost, slug: archiveSlug } = await resolveArchiveHost(request.headers.get("host"));
 	if (isArchiveHost) {

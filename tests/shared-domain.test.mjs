@@ -113,9 +113,11 @@ describe("hosts", () => {
 
 	test("the app answers on its own hosts, and an archive host only opens the archive and its links", async () => {
 		// Signed out, / is the marketing site's landing page where Ostro has one, else sign-in.
-		const { landingPath } = m.siteExtensions;
+		const { landingPath, siteHost } = m.siteExtensions;
 		for (const url of [`${APP_URL}/`, "https://www.ostro.email/", "https://api.ostro.email/"]) {
-			assert.deepEqual(outcome(await visit(url)), landingPath ? { rewrite: landingPath } : { status: 307 }, url);
+			// With a host of its own, www. goes on to it (tests/landing.test.mjs).
+			const expected = siteHost && url === "https://www.ostro.email/" ? { status: 308 } : landingPath ? { rewrite: landingPath } : { status: 307 };
+			assert.deepEqual(outcome(await visit(url)), expected, url);
 		}
 		assert.deepEqual(outcome(await visit(`${APP_URL}/signin`)), { next: true });
 
