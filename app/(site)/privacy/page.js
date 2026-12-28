@@ -9,7 +9,7 @@ export const metadata = {
 };
 
 const PROVIDERS = [
-	{ name: "Vercel", does: "Hosts the app and website, stores uploaded pictures, and checks for bots", where: "United States" },
+	{ name: "Vercel", does: "Hosts the app and website, stores uploaded pictures, and checks for bots", where: "Sweden (EU), served worldwide" },
 	{ name: "MongoDB Atlas", does: "Stores your account, newsletters and contacts", where: "Sweden (EU)" },
 	{ name: "Amazon Web Services (SES)", does: "Sends your newsletters and campaigns", where: "Sweden (EU)" },
 	{ name: "Resend", does: "Sends Ostro's own emails, like sign-in codes and receipts", where: "United States" },
