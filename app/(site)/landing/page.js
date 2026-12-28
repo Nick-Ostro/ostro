@@ -1,9 +1,6 @@
 import { Bot, Globe, Import, LayoutTemplate, ShieldCheck, Sparkles } from "lucide-react";
-import FormWaitlist from "@/components/marketing/FormWaitlist";
-import LogoOstro from "@/components/LogoOstro";
-import ScriptBotId from "@/components/ScriptBotId";
+import ButtonGetStarted, { SIGNUP_PATH } from "@/components/marketing/ButtonGetStarted";
 import ScriptJsonLd from "@/components/ScriptJsonLd";
-import { BOTID_LANDING, isBotIdEnabled } from "@/lib/bot-check";
 import { APP_NAME } from "@/lib/config";
 import { formatNumber } from "@/lib/format";
 import { PLANS, YEARLY_MONTHS, getPrice } from "@/lib/plans";
@@ -12,7 +9,7 @@ import { PLANS, YEARLY_MONTHS, getPrice } from "@/lib/plans";
 export const metadata = {
 	title: { absolute: `${APP_NAME} · Email marketing that lands in the inbox` },
 	description:
-		"Newsletters and email campaigns with a visual editor, a website for every issue and lists that clean themselves. Made in Malta. Join the waitlist.",
+		"Newsletters and email campaigns with a visual editor, a website for every issue and lists that clean themselves. Made in Malta. Get started for free.",
 	alternates: { canonical: "/" },
 };
 
@@ -59,7 +56,7 @@ const SHARED_EXTRAS = ["Newsletter website on your domain", "Send from your own 
 const QUESTIONS = [
 	{
 		question: "When can I start?",
-		answer: "We're opening Ostro to businesses a few at a time. Join the waitlist and we'll email you when it's your turn.",
+		answer: "Right away. Sign up for free and set up your newsletter in a few minutes.",
 	},
 	{
 		question: "Can I move from Mailchimp?",
@@ -77,24 +74,28 @@ const QUESTIONS = [
 
 export default function LandingPage() {
 	return (
-		<div className="mx-auto max-w-(--site-width) px-4 sm:px-6 lg:px-8">
-			<section className="flex flex-col items-center pt-16 pb-20 text-center animate-enter sm:pt-24 sm:pb-28">
-				<LogoOstro className="size-14" />
-				<p className="mt-6 rounded-full bg-card px-3 py-1 text-xs font-medium text-muted-foreground shadow-border">
-					Now taking a waitlist
-				</p>
-				<h1 className="mt-5 max-w-3xl text-4xl font-semibold tracking-tight text-balance sm:text-6xl">
-					Send newsletters people actually read
-				</h1>
-				<p className="mt-6 max-w-2xl text-lg leading-8 text-pretty text-muted-foreground">
-					Ostro gives you a drag-and-drop editor, a website for every issue and a list that cleans itself, so your emails keep landing in
-					the inbox.
-				</p>
-				<FormWaitlist className="mt-9" />
-				<p className="mt-3 text-sm text-muted-foreground">One email when it’s your turn. Nothing else.</p>
+		<>
+			<section className="relative isolate overflow-hidden bg-[#0B1A28] px-4 text-white sm:px-6 lg:px-8">
+				<div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+					<div className="absolute top-full left-1/2 size-[56rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(196_71_31/0.55),transparent)] blur-2xl" />
+					<div className="absolute top-0 left-1/2 h-[28rem] w-[64rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(201_212_223/0.16),transparent)] blur-2xl" />
+				</div>
+				<div className="mx-auto flex max-w-4xl flex-col items-center pt-24 pb-28 text-center animate-enter sm:pt-32 sm:pb-36">
+					<h1 className="text-5xl font-semibold tracking-tight text-balance sm:text-7xl">
+						Send newsletters{" "}
+						<span className="bg-gradient-to-r from-[#F3B9A6] via-[#E8754A] to-[#C4471F] bg-clip-text text-transparent">people actually read</span>
+					</h1>
+					<p className="mt-7 max-w-2xl text-lg leading-8 text-pretty text-[#C9D4DF]">
+						Ostro gives you a drag-and-drop editor, a website for every issue and a list that cleans itself, so your emails keep landing in
+						the inbox.
+					</p>
+					<ButtonGetStarted className="mt-10" />
+				</div>
 			</section>
 
-			<section id="features" className="scroll-mt-24 border-t border-border/60 py-20 sm:py-24">
+			<div className="mx-auto max-w-(--site-width) px-4 sm:px-6 lg:px-8">
+
+			<section id="features" className="scroll-mt-24 py-20 sm:py-24">
 				<div className="max-w-2xl">
 					<h2 className="text-3xl font-semibold tracking-tight text-balance">Everything you need to send, nothing you don’t</h2>
 					<p className="mt-4 text-[17px] leading-8 text-pretty text-muted-foreground">
@@ -151,14 +152,14 @@ export default function LandingPage() {
 									))}
 								</ul>
 								<a
-									href="#waitlist"
+									href={SIGNUP_PATH}
 									className={
 										isFeatured
 											? "mt-8 inline-flex h-10 items-center justify-center rounded-lg bg-white px-4 text-sm font-medium text-[#12293D] transition-opacity hover:opacity-90"
 											: "mt-8 inline-flex h-10 items-center justify-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
 									}
 								>
-									Join the waitlist
+									Get started for free
 								</a>
 							</div>
 						);
@@ -178,14 +179,12 @@ export default function LandingPage() {
 				</dl>
 			</section>
 
-			<section id="waitlist" className="mb-20 scroll-mt-24 rounded-3xl bg-[#12293D] px-6 py-16 text-center text-white sm:mb-28 sm:px-12">
-				<h2 className="mx-auto max-w-xl text-3xl font-semibold tracking-tight text-balance">Be one of the first to send with Ostro</h2>
+			<section className="mb-20 rounded-3xl bg-[#12293D] px-6 py-16 text-center text-white sm:mb-28 sm:px-12">
+				<h2 className="mx-auto max-w-xl text-3xl font-semibold tracking-tight text-balance">Start sending with Ostro</h2>
 				<p className="mx-auto mt-4 max-w-lg text-[17px] leading-8 text-pretty text-[#C9D4DF]">
-					Leave your email and we’ll let you know as soon as there’s a place for you.
+					Sign up for free, bring your contacts and send your first newsletter today.
 				</p>
-				<div className="mt-8 flex justify-center">
-					<FormWaitlist isOnDark />
-				</div>
+				<ButtonGetStarted className="mt-8" />
 			</section>
 
 			<ScriptJsonLd
@@ -199,7 +198,7 @@ export default function LandingPage() {
 					})),
 				}}
 			/>
-			{isBotIdEnabled() && <ScriptBotId protect={BOTID_LANDING} />}
-		</div>
+			</div>
+		</>
 	);
 }

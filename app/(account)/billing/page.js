@@ -152,6 +152,7 @@ function PageBillingOff() {
 function getNotice({ account, isActive, checkout, error, plan, reminder }) {
 	if (error === "blocked") return { tone: "error", text: "Your account is blocked, so plans can't change until it's unblocked." };
 	if (error === "ended") return { tone: "error", text: "Your plan already ended. Pick a plan to send again: everything is back as it was." };
+	if (error === "paused") return { tone: "info", text: "Plans open soon. Everything else works in the meantime." };
 	if (error === "stripe") return { tone: "error", text: "Stripe can't be reached right now. Try again in a minute." };
 	if (error === "rate_limited") return { tone: "error", text: "You opened Stripe too many times in the last hour. Try again later." };
 	if (plan === "kept" && canCancelPlan(account)) return { tone: "info", text: `You kept your plan: it renews on ${formatDate(account.currentPeriodEnd)}, as before.` };

@@ -3,9 +3,10 @@ import { after, before, test } from "node:test";
 import mongoose from "mongoose";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { anonymous, as, catchNotFound, form, platformEmails, signIn, startTestApp, waitOutCodeCooldown, withEnv } from "./helpers/app.mjs";
+import { anonymous, as, catchNotFound, catchRedirect, form, platformEmails, signIn, startTestApp, waitOutCodeCooldown, withEnv } from "./helpers/app.mjs";
 
-// Ostro's landing page on its own host, its waitlist, and sign-ups while the waitlist is on.
+// Ostro's landing page on its own host, the waitlist it took, sign-ups while they're closed, and Checkout while it's
+// paused.
 let app;
 let m;
 let admin;
@@ -15,7 +16,8 @@ before(async () => {
 	m = {
 		proxy: (await import("../proxy.js")).proxy,
 		NextRequest: (await import("next/server")).NextRequest,
-		landing: await import("../app/(site)/landing/actions.js"),
+		waitlist: await import("../lib/waitlist.js"),
+		checkout: await import("../app/(account)/billing/checkout/route.js"),
 		LandingPage: (await import("../app/(site)/landing/page.js")).default,
 		WaitlistPage: (await import("../app/admin/waitlist/page.js")).default,
 		signin: await import("../app/signin/actions.js"),
@@ -39,7 +41,6 @@ function outcome(response) {
 	return { status: response.status, location: response.headers.get("location") };
 }
 
-const join = (email, ip = "198.51.100.90") => as({ jar: new Map(), ip }, () => m.landing.joinWaitlist(null, form({ email })));
 
 test("ostro.email shows the landing page and the help center; the app's pages go on to the app's host, and www. to the bare host", async () => {
 	assert.equal(m.siteExtensions.siteHost, "ostro.email");
@@ -55,7 +56,7 @@ test("ostro.email shows the landing page and the help center; the app's pages go
 	assert.deepEqual(outcome(await visit("/", "news.example.com")), { status: 404, location: null }, "a newsletter's domain is still its own");
 });
 
-test("the landing page shows the plans as billing prices them, with the waitlist", async () => {
+test("the landing page shows the plans as billing prices them, and every call to action signs up", async () => {
 	const { PLANS, getPrice } = await import("../lib/plans.js");
 	const { formatNumber } = await import("../lib/format.js");
 	const html = renderToStaticMarkup(createElement(m.LandingPage));
@@ -64,32 +65,34 @@ test("the landing page shows the plans as billing prices them, with the waitlist
 		assert.ok(html.includes(`€${formatNumber(getPrice(plan, "year"))} a year`), plan.id);
 		assert.ok(html.includes(`${formatNumber(plan.emailsPerMonth)} emails a month`), plan.id);
 	}
-	assert.equal((html.match(/<form/g) ?? []).length, 2, "at the top and at the end");
-	assert.equal((html.match(/href="#waitlist"/g) ?? []).length, PLANS.length);
-	assert.match(html, /id="waitlist"/);
+	assert.doesNotMatch(html, /<form|waitlist/i);
+	assert.equal((html.match(/href="\/signin"/g) ?? []).length, PLANS.length + 2, "the hero, each plan and the band at the end");
+	assert.equal((html.match(/Get started for free/g) ?? []).length, PLANS.length + 2);
+	assert.deepEqual(m.siteExtensions.headerAction, { href: "/signin", label: "Get started" });
 });
 
-test("joining the waitlist keeps each address once and says the same either way, suggests a fix for a typo, and is limited per network", async () => {
-	assert.deepEqual(await join("Reader@Example.com"), { joined: "reader@example.com" });
-	assert.deepEqual(await join("reader@example.com", "198.51.100.91"), { joined: "reader@example.com" });
-	assert.equal(await m.WaitlistEntry.countDocuments({ email: "reader@example.com" }), 1);
-	assert.deepEqual(await join("not an email"), { error: "Enter a valid email" });
-	assert.deepEqual(await join("jane@gmial.com", "198.51.100.92"), { error: "Did you mean jane@gmail.com?", value: "jane@gmail.com" });
-	assert.equal(await m.WaitlistEntry.countDocuments({ email: "jane@gmial.com" }), 0);
-
-	for (let index = 0; index < 5; index++) assert.ok((await join(`busy${index}@example.com`, "198.51.100.93")).joined);
-	assert.deepEqual(await join("busy5@example.com", "198.51.100.93"), { error: "Too many tries. Try again in an hour." });
-	assert.equal(await m.WaitlistEntry.countDocuments({ email: "busy5@example.com" }), 0);
-});
-
-test("the admins see the waitlist, newest first; nobody else does", async () => {
-	await join("newest@example.com", "198.51.100.94");
+test("the admins see who joined the waitlist, newest first; nobody else does", async () => {
+	await m.waitlist.addToWaitlist("reader@example.com");
+	await new Promise((resolve) => setTimeout(resolve, 5));
+	await m.waitlist.addToWaitlist("newest@example.com");
+	assert.equal(await m.waitlist.addToWaitlist("reader@example.com"), false, "once each");
 	const html = renderToStaticMarkup(await as(admin, () => m.WaitlistPage()));
 	assert.ok(html.indexOf("newest@example.com") < html.indexOf("reader@example.com"));
 	assert.deepEqual(m.siteExtensions.adminLinks, [{ href: "/admin/waitlist", label: "Waitlist" }]);
 	const customer = await signIn("customer@example.com");
 	assert.equal(await as(customer, () => catchNotFound(m.WaitlistPage())), true);
 	assert.equal(await anonymous(() => catchNotFound(m.WaitlistPage())), true);
+});
+
+test("while PLAN_PURCHASES=paused, choosing a plan opens the billing page, which says plans open soon, and change_plan refuses", async () => {
+	const buyer = await signIn("buyer@example.com");
+	const choose = () => as(buyer, () => catchRedirect(m.checkout.GET(new Request("http://localhost:3000/billing/checkout?plan=starter&interval=month"))));
+	await withEnv({ PLAN_PURCHASES: "paused" }, async () => {
+		assert.equal(await choose(), "/billing?interval=month&error=paused");
+		const { runAction } = await import("../lib/actions/run-action.js");
+		const { account, user } = await as(buyer, () => m.auth.requireAccount());
+		await assert.rejects(runAction("change_plan", { account, user, input: { plan: "starter" }, via: "dashboard" }), { code: "unavailable", message: /Plans open soon/ });
+	});
 });
 
 test("while SIGNUPS=waitlist, new addresses get no code, and those with an account, an invitation or admin rights sign in as before", async () => {
