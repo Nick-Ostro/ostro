@@ -412,6 +412,21 @@ html:has([data-campaign-steps], [data-automation-canvas]):not(:has([data-sidebar
   }
 }
 
+/* The caret after text being typed out, like the landing page's captions. */
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@utility animate-caret {
+  animation: caret-blink 1s steps(1) infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
 /* Streamed content taking its skeleton's place: same size, so it only fades. */
 @keyframes fade-in {
   from {

@@ -1,5 +1,6 @@
 import { Bot, Globe, Import, LayoutTemplate, ShieldCheck, Sparkles } from "lucide-react";
 import ButtonGetStarted, { SIGNUP_PATH } from "@/components/marketing/ButtonGetStarted";
+import CarouselShowcase from "@/components/marketing/CarouselShowcase";
 import ScriptJsonLd from "@/components/ScriptJsonLd";
 import { APP_NAME } from "@/lib/config";
 import { formatNumber } from "@/lib/format";
@@ -80,7 +81,7 @@ export default function LandingPage() {
 					<div className="absolute top-full left-1/2 size-[56rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(196_71_31/0.55),transparent)] blur-2xl" />
 					<div className="absolute top-0 left-1/2 h-[28rem] w-[64rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(201_212_223/0.16),transparent)] blur-2xl" />
 				</div>
-				<div className="mx-auto flex max-w-4xl flex-col items-center pt-24 pb-28 text-center animate-enter sm:pt-32 sm:pb-36">
+				<div className="mx-auto flex max-w-4xl flex-col items-center pt-24 pb-16 text-center animate-enter sm:pt-32 sm:pb-20">
 					<h1 className="text-5xl font-semibold tracking-tight text-balance sm:text-7xl">
 						Send newsletters{" "}
 						<span className="bg-gradient-to-r from-[#F3B9A6] via-[#E8754A] to-[#C4471F] bg-clip-text text-transparent">people actually read</span>
@@ -90,6 +91,9 @@ export default function LandingPage() {
 						the inbox.
 					</p>
 					<ButtonGetStarted className="mt-10" />
+				</div>
+				<div className="-mx-4 sm:-mx-6 lg:-mx-8">
+					<CarouselShowcase />
 				</div>
 			</section>
 
