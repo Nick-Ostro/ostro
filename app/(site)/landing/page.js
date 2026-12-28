@@ -7,14 +7,13 @@ import { BOTID_LANDING, isBotIdEnabled } from "@/lib/bot-check";
 import { APP_NAME } from "@/lib/config";
 import { formatNumber } from "@/lib/format";
 import { PLANS, YEARLY_MONTHS, getPrice } from "@/lib/plans";
-import { siteExtensions } from "@/lib/site-extensions";
 
 // Ostro's landing page, at / on the marketing site's host (proxy.js). The plans come from lib/plans.js, as billing's do.
 export const metadata = {
 	title: { absolute: `${APP_NAME} · Email marketing that lands in the inbox` },
 	description:
 		"Newsletters and email campaigns with a visual editor, a website for every issue and lists that clean themselves. Made in Malta. Join the waitlist.",
-	alternates: { canonical: siteExtensions.siteHost ? `https://${siteExtensions.siteHost}/` : "/" },
+	alternates: { canonical: "/" },
 };
 
 const FEATURES = [

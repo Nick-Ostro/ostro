@@ -20,7 +20,7 @@ export default function PlansPage() {
 			<h2 id="plans">Plans</h2>
 			<p>
 				Each plan gives a number of emails a month and a number of subscribers. A yearly plan costs {YEARLY_MONTHS} months and gets the
-				same emails every month. <Link href="/pricing">Pricing</Link> has the details.
+				same emails every month. <Link href="/#pricing">Pricing</Link> has the details.
 			</p>
 			<table>
 				<thead>
@@ -137,7 +137,7 @@ export default function PlansPage() {
 			<h2 id="change">Changing or canceling</h2>
 			<p>
 				Change your plan anytime with Change plan, on your plan on the <LinkApp href="/billing">billing page</LinkApp>: Stripe shows
-				what you&apos;ll pay before you confirm, in US dollars. Manage billing, on the same page, opens Stripe&apos;s portal for your
+				what you&apos;ll pay before you confirm, in euros. Manage billing, on the same page, opens Stripe&apos;s portal for your
 				card and invoices.
 			</p>
 			<p>

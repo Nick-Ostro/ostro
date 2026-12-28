@@ -1,4 +1,4 @@
-import { getAppUrl } from "@/lib/config";
+import { getSiteUrl } from "@/lib/site-url";
 
 // The dashboard and the newsletter setup, the admin, the APIs, apps' consent and tracked links. / stays open: on
 // Ostro, signed-out visitors get the landing page there. Sign-in stays open too: Ostro's is
@@ -25,6 +25,6 @@ const PRIVATE_PATHS = [
 export default function robots() {
 	return {
 		rules: { userAgent: "*", allow: "/", disallow: PRIVATE_PATHS },
-		sitemap: `${getAppUrl()}/sitemap.xml`,
+		sitemap: `${getSiteUrl()}/sitemap.xml`,
 	};
 }

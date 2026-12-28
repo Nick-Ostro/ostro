@@ -1,16 +1,17 @@
 import FooterSite from "@/components/FooterSite";
 import HeaderSite from "@/components/HeaderSite";
 import { SiteAnalytics, SiteBand } from "@/components/SiteExtensions";
-import { getAppUrl, isCloud } from "@/lib/config";
+import { isCloud } from "@/lib/config";
 import { newsreader } from "@/lib/fonts";
 import { SITE_OPEN_GRAPH } from "@/lib/site";
 import { siteExtensions } from "@/lib/site-extensions";
+import { getSiteUrl } from "@/lib/site-url";
 import { cn } from "@/lib/utils";
 
 const TWITTER_CREATOR = isCloud() ? siteExtensions.twitterCreator : null;
 
 export const metadata = {
-	metadataBase: new URL(getAppUrl()),
+	metadataBase: new URL(getSiteUrl()),
 	robots: { index: true, follow: true },
 	manifest: "/site.webmanifest",
 	openGraph: SITE_OPEN_GRAPH,

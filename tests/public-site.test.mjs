@@ -365,7 +365,8 @@ describe("search engines", () => {
 		const urls = withSiteUrl(() => m.sitemap()).map(({ url }) => url);
 		const docs = m.docs.DOC_PAGES.map(({ href }) => `${SITE_URL}${href}`);
 		const help = helpPaths().map((path) => `${SITE_URL}${path}`);
-		assert.deepEqual(urls, [...m.siteExtensions.publicPages.map((path) => (path === "/" ? SITE_URL : `${SITE_URL}${path}`)), ...docs, ...help]);
+		const { landingPath, publicPages } = m.siteExtensions;
+		assert.deepEqual(urls, [...(landingPath ? [SITE_URL] : []), ...publicPages.map((path) => `${SITE_URL}${path}`), ...docs, ...help]);
 	});
 
 	test("robots.txt keeps crawlers out of every dashboard page, the admin and the APIs, and points at the sitemap", async () => {
@@ -428,9 +429,10 @@ describe("search engines", () => {
 		assert.equal(descriptions.size, paths.length, "two pages share a description");
 	});
 
-	test("public pages are indexed on the app's address, with large social cards that name each page", async () => {
+	test("public pages are indexed on the marketing site's address where there is one, else the app's, with large social cards that name each page", async () => {
 		const { metadata } = await importFile("app/(site)/layout.js");
-		assert.equal(metadata.metadataBase.href, new URL("/", m.config.getAppUrl()).href);
+		const { siteHost } = m.siteExtensions;
+		assert.equal(metadata.metadataBase.href, siteHost ? `https://${siteHost}/` : new URL("/", m.config.getAppUrl()).href);
 		assert.deepEqual(metadata.robots, { index: true, follow: true });
 		assert.deepEqual(metadata.openGraph, { type: "website", siteName: "Ostro", locale: "en_US", url: "./" });
 		assert.equal(metadata.twitter.card, "summary_large_image");

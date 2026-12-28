@@ -45,7 +45,7 @@ test("ostro.email shows the landing page and the help center; the app's pages go
 	assert.equal(m.siteExtensions.siteHost, "ostro.email");
 	assert.deepEqual(outcome(await visit("/", "ostro.email")), { rewrite: "/landing" });
 	assert.deepEqual(outcome(await visit("/landing", "ostro.email")), { status: 308, location: "http://ostro.email/" });
-	for (const path of ["/help", "/help/writing", "/docs", "/robots.txt", "/sitemap.xml", "/favicon.ico"]) {
+	for (const path of ["/help", "/help/writing", "/docs", "/terms", "/privacy", "/robots.txt", "/sitemap.xml", "/favicon.ico"]) {
 		assert.deepEqual(outcome(await visit(path, "ostro.email")), { next: true }, path);
 	}
 	assert.deepEqual(outcome(await visit("/campaigns?tab=sent", "ostro.email")), { status: 307, location: "http://localhost:3000/campaigns?tab=sent" });
