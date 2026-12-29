@@ -1,6 +1,7 @@
 import { Bot, Globe, Import, LayoutTemplate, ShieldCheck, Sparkles } from "lucide-react";
 import ButtonGetStarted, { SIGNUP_PATH } from "@/components/marketing/ButtonGetStarted";
 import CarouselShowcase from "@/components/marketing/CarouselShowcase";
+import SectionSteps from "@/components/marketing/SectionSteps";
 import { ModeForced } from "@/components/ProviderTheme";
 import ScriptJsonLd from "@/components/ScriptJsonLd";
 import { APP_NAME } from "@/lib/config";
@@ -102,7 +103,9 @@ export default function LandingPage() {
 
 			<div className="mx-auto max-w-(--site-width) px-4 sm:px-6 lg:px-8">
 
-			<section id="features" className="scroll-mt-24 py-20 sm:py-24">
+			<SectionSteps />
+
+			<section id="features" className="scroll-mt-24 border-t border-border/60 py-20 sm:py-24">
 				<div className="max-w-2xl">
 					<h2 className="text-3xl font-semibold tracking-tight text-balance">Everything you need to send, nothing you don’t</h2>
 					<p className="mt-4 text-[17px] leading-8 text-pretty text-muted-foreground">
