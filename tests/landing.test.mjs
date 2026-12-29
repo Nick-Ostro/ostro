@@ -70,6 +70,7 @@ test("the landing page shows the plans as billing prices them, and every call to
 	assert.equal((html.match(/Get started for free/g) ?? []).length, PLANS.length + 2);
 	assert.deepEqual(m.siteExtensions.headerAction, { href: "/signin", label: "Get started" });
 	assert.match(html, /root\.dataset\.forcedMode="light"/, "light, whatever the visitor's device");
+	assert.match(html, /data-smooth-scroll/, "its links glide");
 	assert.match(html, /id="how-it-works"/);
 	assert.equal((html.match(/>Step \d</g) ?? []).length, 8, "a card for each step");
 	assert.match(html, /aria-roledescription="carousel"/);

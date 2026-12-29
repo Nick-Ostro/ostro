@@ -80,7 +80,7 @@ export default function LandingPage() {
 		<>
 			{/* Always light, whatever the visitor's device: the help center and the docs keep their choice. */}
 			<ModeForced mode="light" />
-			<section className="relative isolate overflow-hidden bg-[#0B1A28] px-4 text-white sm:px-6 lg:px-8">
+			<section data-smooth-scroll className="relative isolate overflow-hidden bg-[#0B1A28] px-4 text-white sm:px-6 lg:px-8">
 				<div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
 					<div className="absolute top-full left-1/2 size-[56rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(196_71_31/0.55),transparent)] blur-2xl" />
 					<div className="absolute top-0 left-1/2 h-[28rem] w-[64rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(201_212_223/0.16),transparent)] blur-2xl" />

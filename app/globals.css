@@ -412,6 +412,15 @@ html:has([data-campaign-steps], [data-automation-canvas]):not(:has([data-sidebar
   }
 }
 
+/* A page that asks for it (the landing page) glides to what its own links point at, like the header's Pricing. */
+html:has([data-smooth-scroll]) {
+  scroll-behavior: smooth;
+
+  @media (prefers-reduced-motion: reduce) {
+    scroll-behavior: auto;
+  }
+}
+
 /* The caret after text being typed out, like the landing page's captions. */
 @keyframes caret-blink {
   50% {
