@@ -20,7 +20,8 @@ function prefersReducedMotion() {
 }
 
 // The caption over the card in the middle, typed out a letter at a time; once it's all there and has been read, the
-// next card comes, unless the visitor is pointing at the carousel. Remounted for each card, so it starts empty.
+// next card comes, unless the visitor is pointing at the carousel. Remounted for each card, so it starts empty. The
+// letters still to come are there but unseen, so each line is where it ends up from the first letter.
 function Caption({ text, isPaused, onRead }) {
 	const [length, setLength] = useState(0);
 	const isTyped = length >= text.length;
@@ -38,22 +39,54 @@ function Caption({ text, isPaused, onRead }) {
 	}, [isTyped, isPaused, onRead]);
 
 	return (
-		<p className="text-xl leading-snug font-semibold text-balance sm:text-2xl">
+		<p className="text-xl leading-snug font-semibold sm:text-2xl">
 			<span className="sr-only">{text}</span>
 			<span aria-hidden="true">
-				{text.slice(0, length)}
-				<span className="ml-0.5 inline-block h-[1.1em] w-0.5 translate-y-[0.15em] bg-white animate-caret" />
+				{text.slice(0, Math.max(0, length - 1))}
+				{/* The last letter and the caret don't part at a line's end. */}
+				<span className="whitespace-nowrap">
+					{text.slice(Math.max(0, length - 1), length)}
+					<span className="relative inline-block w-0">
+						<span className="absolute -bottom-[0.2em] left-0.5 h-[1.1em] w-0.5 bg-white animate-caret" />
+					</span>
+				</span>
+				<span className="invisible">{text.slice(length)}</span>
 			</span>
 		</p>
 	);
 }
 
+const COUNT = SLIDES.length;
+// Three copies in a row, so there's always a card on either side: moving past the middle copy's ends lands on a copy,
+// then the row jumps back to the same card in the middle copy without moving on screen.
+const ROW = [0, 1, 2].flatMap((copy) => SLIDES.map((slide, index) => ({ ...slide, key: `${copy}-${index}`, index })));
+
 // The landing page's cards under the hero: the one in the middle bright, its neighbours dimmed, with arrows at the top
-// right and dots under them.
+// right and dots under them, round and round.
 export default function CarouselShowcase() {
-	const [index, setIndex] = useState(1);
+	const [position, setPosition] = useState(COUNT);
+	const [isJumping, setIsJumping] = useState(false);
 	const [isPaused, setIsPaused] = useState(false);
-	const go = (step) => setIndex((current) => (current + step + SLIDES.length) % SLIDES.length);
+	const index = position % COUNT;
+	// Without motion there's no slide to wait for, so it lands in the middle copy straight away; with motion, never past
+	// the copies, however fast the arrows are pressed.
+	const go = (step) =>
+		setPosition((current) =>
+			prefersReducedMotion() ? COUNT + ((((current + step) % COUNT) + COUNT) % COUNT) : Math.min(3 * COUNT - 1, Math.max(0, current + step))
+		);
+	const goTo = (slide) => setPosition(COUNT + slide);
+
+	function settle(event) {
+		if (event.target !== event.currentTarget || event.propertyName !== "transform" || (position >= COUNT && position < 2 * COUNT)) return;
+		setIsJumping(true);
+		setPosition(COUNT + index);
+	}
+
+	useEffect(() => {
+		if (!isJumping) return;
+		const frame = requestAnimationFrame(() => requestAnimationFrame(() => setIsJumping(false)));
+		return () => cancelAnimationFrame(frame);
+	}, [isJumping]);
 
 	return (
 		<section
@@ -82,16 +115,20 @@ export default function CarouselShowcase() {
 
 			<div className="relative overflow-hidden">
 				<ul
-					className="relative left-1/2 flex gap-(--gap) transition-transform duration-500 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none"
-					style={{ transform: `translateX(calc(${-index} * (var(--card) + var(--gap)) - var(--card) / 2))` }}
+					onTransitionEnd={settle}
+					className={cn(
+						"relative left-1/2 flex gap-(--gap) transition-transform duration-500 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none",
+						isJumping && "transition-none [&>li]:transition-none"
+					)}
+					style={{ transform: `translateX(calc(${-position} * (var(--card) + var(--gap)) - var(--card) / 2))` }}
 				>
-					{SLIDES.map(({ caption, from, via, to }, slide) => (
+					{ROW.map(({ key, from, via, to }, place) => (
 						<li
-							key={caption}
-							aria-hidden={slide !== index}
+							key={key}
+							aria-hidden={place !== position}
 							className={cn(
 								"aspect-[4/3] w-(--card) shrink-0 rounded-3xl shadow-[0_30px_80px_-30px_rgb(0_0_0/0.6)] transition-[filter,opacity,scale] duration-500 motion-reduce:transition-none",
-								slide === index ? "scale-100 opacity-100 brightness-110" : "scale-[0.96] opacity-60 brightness-50"
+								place === position ? "scale-100 opacity-100 brightness-110" : "scale-[0.96] opacity-60 brightness-50"
 							)}
 							style={{ backgroundImage: `linear-gradient(135deg, ${from}, ${via} 55%, ${to})` }}
 						/>
@@ -111,7 +148,7 @@ export default function CarouselShowcase() {
 						type="button"
 						aria-label={`Card ${slide + 1}`}
 						aria-current={slide === index}
-						onClick={() => setIndex(slide)}
+						onClick={() => goTo(slide)}
 						className={cn("h-2 rounded-full transition-all duration-300", slide === index ? "w-6 bg-white" : "w-2 bg-white/40 hover:bg-white/60")}
 					/>
 				))}
