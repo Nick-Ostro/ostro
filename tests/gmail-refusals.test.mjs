@@ -168,8 +168,8 @@ describe("a send Gmail refuses as unsolicited", () => {
 
 		const emails = platformEmails.slice(before.emails).map(({ to, subject }) => [to[0], subject]);
 		assert.deepEqual(emails, [
-			["refused-list@example.com", "[Ostro] Campaign paused"],
-			["admin@example.com", "[Ostro] Action needed: Inboxes refuse a campaign as unsolicited"],
+			["refused-list@example.com", "[Ostro Email] Campaign paused"],
+			["admin@example.com", "[Ostro Email] Action needed: Inboxes refuse a campaign as unsolicited"],
 		]);
 		const telegram = telegramMessages.slice(before.telegram);
 		assert.equal(telegram.length, 1);

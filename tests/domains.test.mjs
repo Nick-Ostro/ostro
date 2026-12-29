@@ -230,7 +230,7 @@ describe("from addresses", () => {
 	});
 
 	test("before the provider's keys are in, the shared address waits without an alert; once they are, a failure alerts the admins", async () => {
-		const alerts = () => platformEmails.filter(({ subject }) => subject === "[Ostro] Action needed: Shared address not set up").length;
+		const alerts = () => platformEmails.filter(({ subject }) => subject === "[Ostro Email] Action needed: Shared address not set up").length;
 		const before = { alerts: alerts(), calls: calls.length };
 		const user = await withEnv({ SES_ACCESS_KEY_ID: "", SES_SECRET_ACCESS_KEY: "" }, () => customer("no-provider@example.com", "no-provider"));
 		const waiting = await m.Newsletter.findOne({ accountId: user.accountId }).lean();
@@ -523,7 +523,7 @@ function answerDns(domain, how) {
 }
 
 function stoppedAlerts(domain) {
-	return platformEmails.filter(({ subject }) => subject === `[Ostro] Sending from ${domain} stopped`);
+	return platformEmails.filter(({ subject }) => subject === `[Ostro Email] Sending from ${domain} stopped`);
 }
 
 describe("DNS records Ostro looks at itself", () => {

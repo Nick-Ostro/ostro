@@ -10,7 +10,9 @@ export default function LogoWordmark({ href, canFly, className, children }) {
 	return (
 		<Wordmark href={href} className={cn("flex items-center gap-2", canFly && "wordmark-flight", className)}>
 			{canFly ? <LogoFlight /> : <LogoOstro />}
-			<span className="text-[17px] font-semibold tracking-tight">Ostro</span>
+			<span className="text-[17px] font-semibold tracking-tight">
+				Ostro <span className="font-normal">Email</span>
+			</span>
 			{children}
 		</Wordmark>
 	);

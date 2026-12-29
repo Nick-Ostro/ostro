@@ -33,7 +33,7 @@ const REVIEW_MISSES = { name: "signin-review-misses", limit: 20, window: "30 d" 
 const CODE_PATTERN = /^\d{6}$/;
 const COOLDOWN_MESSAGE = "A code is on its way. You can ask for a new one in a minute.";
 const CODE_FAILED_MESSAGE = "Couldn't send the code. Try again in a minute.";
-const OAUTH_EXPIRED_MESSAGE = "This sign-in link expired. Go back to the app and connect Ostro again.";
+const OAUTH_EXPIRED_MESSAGE = "This sign-in link expired. Go back to the app and connect Ostro Email again.";
 const WRONG_CODE_MESSAGE = "This code is wrong or expired";
 
 // The allowlist and the address's checks come after the rate limits, so the form can't be used to test addresses

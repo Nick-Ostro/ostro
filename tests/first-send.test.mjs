@@ -235,7 +235,7 @@ describe("first sends in steps", () => {
 		);
 		assert.equal((await m.Account.findById(user.accountId).lean()).status, "active", "30 bounces don't block");
 		const emails = platformEmails.slice(emailsBefore);
-		assert.deepEqual(emails.map(({ to, subject }) => [to, subject]), [[["warm-list@example.com"], "[Ostro] Campaign paused"]]);
+		assert.deepEqual(emails.map(({ to, subject }) => [to, subject]), [[["warm-list@example.com"], "[Ostro Email] Campaign paused"]]);
 		assert.equal(await count(user, "held"), 2000);
 
 		assert.deepEqual(await as(user, () => m.campaigns.resumeCampaign(user.campaignId)), { ok: true });
@@ -360,7 +360,7 @@ describe("first sends in steps", () => {
 		await anHourLater(late);
 		assert.equal((await runCheck(late)).waiting, true, "an hour later, under half: the provider is late");
 		assert.ok(
-			platformEmails.slice(emailsBefore).some(({ subject }) => subject === "[Ostro] Action needed: A first send waits for its results"),
+			platformEmails.slice(emailsBefore).some(({ subject }) => subject === "[Ostro Email] Action needed: A first send waits for its results"),
 			"the admins hear of it"
 		);
 		assert.equal(await count(late, "held"), 500);

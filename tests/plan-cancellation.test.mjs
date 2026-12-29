@@ -169,7 +169,7 @@ describe("canceling a plan", () => {
 		const emails = platformEmails.slice(since.emails);
 		assert.deepEqual(
 			emails.map(({ subject }) => subject),
-			["[Ostro] Your plan is canceled"],
+			["[Ostro Email] Your plan is canceled"],
 			"no admin email"
 		);
 		assert.ok(String(emails[0].to).includes(user.email));
@@ -357,7 +357,7 @@ describe("what its owner hears", () => {
 		await m.applySubscription(await account(user), ended);
 		assert.deepEqual(
 			emailsTo(user, since).map(({ subject }) => subject),
-			["[Ostro] Your plan is canceled", "[Ostro] Your plan ended"],
+			["[Ostro Email] Your plan is canceled", "[Ostro Email] Your plan ended"],
 			"no reminder 2 days before it ends"
 		);
 	});
@@ -384,7 +384,7 @@ describe("what its owner hears", () => {
 		await m.cancellation.remindRenewals(later);
 		const renews = m.format.formatDate(user.account.currentPeriodEnd);
 		const emails = emailsTo(user, since);
-		assert.deepEqual(emails.map(({ subject }) => subject), [`[Ostro] Your plan renews on ${renews}`]);
+		assert.deepEqual(emails.map(({ subject }) => subject), [`[Ostro Email] Your plan renews on ${renews}`]);
 		assert.ok(emails[0].text.includes("€49") && emails[0].text.includes("Cancel plan"), emails[0].text);
 	});
 });

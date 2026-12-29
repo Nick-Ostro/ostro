@@ -211,7 +211,7 @@ describe("shared addresses", () => {
 	test("when two plan starts set up the same address at once, the run that loses finds it set up and doesn't alert", async () => {
 		const user = await customer("race@example.com", "race-news");
 		const stored = await m.Newsletter.findOne({ accountId: user.accountId }).lean();
-		const alerts = () => platformEmails.filter(({ subject }) => subject === "[Ostro] Action needed: Shared address not set up").length;
+		const alerts = () => platformEmails.filter(({ subject }) => subject === "[Ostro Email] Action needed: Shared address not set up").length;
 		const before = alerts();
 		state.failNext = { name: "createDomainIdentity", error: new Error("500 Internal Server Error") };
 
@@ -238,7 +238,7 @@ describe("shared addresses", () => {
 		assert.equal(state.identities.has(old.domain), false);
 		assert.equal(hasRecordsFor(old.domain), false);
 		assert.ok(
-			platformEmails.some(({ subject, text }) => subject === "[Ostro] Action needed: Shared address not set up" && text.includes("refused-new.ostro.email")),
+			platformEmails.some(({ subject, text }) => subject === "[Ostro Email] Action needed: Shared address not set up" && text.includes("refused-new.ostro.email")),
 			"the admins hear of it"
 		);
 

@@ -266,7 +266,7 @@ describe("subscription changes", () => {
 			console.error = error;
 		}
 		const [alert] = platformEmails.slice(emailsBefore);
-		assert.deepEqual([alert.to, alert.subject], [["admin@example.com"], "[Ostro] Action needed: Stripe event not handled"]);
+		assert.deepEqual([alert.to, alert.subject], [["admin@example.com"], "[Ostro Email] Action needed: Stripe event not handled"]);
 		assert.match(alert.text, new RegExp(`customer\\.subscription\\.updated evt_${eventCount}: No such subscription\\.\\nStripe retries it for 3 days`));
 		assert.match(alert.text, /\nhttps:\/\/dashboard\.stripe\.com\/webhooks$/);
 	});
@@ -416,7 +416,7 @@ describe("early fraud warnings", () => {
 
 		const emails = platformEmails.slice(emailsBefore);
 		const toAdmins = emails.find(({ to }) => to.includes("admin@example.com"));
-		assert.equal(toAdmins.subject, "[Ostro] Action needed: Payment refunded after a fraud warning");
+		assert.equal(toAdmins.subject, "[Ostro Email] Action needed: Payment refunded after a fraud warning");
 		assert.ok(
 			toAdmins.text.includes(
 				`Account ${user.accountId}: the card's bank reported a €49.00 payment as fraud (made_with_stolen_card), and Ostro refunded it and ended the plan it paid for.`
@@ -424,7 +424,7 @@ describe("early fraud warnings", () => {
 			toAdmins.text
 		);
 		const toOwner = emails.find(({ to }) => to.includes("fraud@example.com"));
-		assert.equal(toOwner.subject, "[Ostro] Your plan ended");
+		assert.equal(toOwner.subject, "[Ostro Email] Your plan ended");
 		assert.ok(
 			toOwner.text.includes("Your card's bank reported a €49.00 payment to Ostro as unauthorized, so we refunded it and ended the plan it paid for."),
 			toOwner.text

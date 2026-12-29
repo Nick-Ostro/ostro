@@ -188,7 +188,7 @@ describe("a domain Gmail rate limits", () => {
 		near(jobs[0].notBefore * 1000, limitedAt + 6 * HOUR_MS);
 		assert.deepEqual(
 			platformEmails.slice(before.emails).map(({ to, subject }) => [to[0], subject]),
-			[["rate-limited@example.com", "[Ostro] Campaign paused"]],
+			[["rate-limited@example.com", "[Ostro Email] Campaign paused"]],
 			"Ostro handles it, so the admins get neither an email nor a Telegram message"
 		);
 		assert.equal(telegramMessages.length, before.telegram);

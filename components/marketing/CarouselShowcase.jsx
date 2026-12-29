@@ -8,7 +8,7 @@ const SLIDES = [
 	{ caption: "Your newsletter, designed in minutes. Drag in pictures, buttons and columns.", from: "#12293D", via: "#2E4A63", to: "#C4471F" },
 	{ caption: "Every issue gets its own web page, ready to share and found on Google.", from: "#F3B9A6", via: "#E8754A", to: "#12293D" },
 	{ caption: "Readers who stopped opening got a last-chance email. Your list is cleaner.", from: "#C9D4DF", via: "#5B7590", to: "#12293D" },
-	{ caption: "Bounces climbed, so Ostro paused the send before it hurt your reputation.", from: "#C4471F", via: "#7A2E1A", to: "#0B1A28" },
+	{ caption: "Bounces climbed, so Ostro Email paused the send before it hurt your reputation.", from: "#C4471F", via: "#7A2E1A", to: "#0B1A28" },
 	{ caption: "3,214 contacts brought in from Mailchimp in under a minute.", from: "#2E4A63", via: "#C9D4DF", to: "#F3B9A6" },
 ];
 
@@ -91,7 +91,7 @@ export default function CarouselShowcase() {
 	return (
 		<section
 			aria-roledescription="carousel"
-			aria-label="What Ostro does"
+			aria-label="What Ostro Email does"
 			className="relative pb-20 [--card:min(80vw,34rem)] [--gap:1.75rem] sm:pb-28"
 			onMouseEnter={() => setIsPaused(true)}
 			onMouseLeave={() => setIsPaused(false)}

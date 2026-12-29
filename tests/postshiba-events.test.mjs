@@ -337,7 +337,7 @@ describe("the PostShiba webhook", () => {
 	test("events the database fails on answer 500, so PostShiba retries them, and alert the admins only once it kept failing for over 5 minutes", async (t) => {
 		const { message } = await sentMessage(alice, "failover@example.org");
 		const deliver = () => post([eventFor(alice, message, "delivered")]).then(({ status }) => status);
-		const alerts = () => platformEmails.filter(({ subject }) => subject === "[Ostro] Action needed: Webhook failing");
+		const alerts = () => platformEmails.filter(({ subject }) => subject === "[Ostro Email] Action needed: Webhook failing");
 		const realNow = Date.now;
 		const { error, warn } = console;
 		let offset = 0;

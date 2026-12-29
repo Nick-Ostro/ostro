@@ -4,7 +4,7 @@ import { DELETION_GRACE_DAYS } from "@/lib/account-deletion";
 
 export const metadata = {
 	title: "Privacy policy",
-	description: "What Ostro collects, why, who helps us run it, and your rights.",
+	description: "What Ostro Email collects, why, who helps us run it, and your rights.",
 	alternates: { canonical: "/privacy" },
 };
 
@@ -12,7 +12,7 @@ const PROVIDERS = [
 	{ name: "Vercel", does: "Hosts the app and website, stores uploaded pictures, and checks for bots", where: "Sweden (EU), served worldwide" },
 	{ name: "MongoDB Atlas", does: "Stores your account, newsletters and contacts", where: "Sweden (EU)" },
 	{ name: "Amazon Web Services (SES)", does: "Sends your newsletters and campaigns", where: "Sweden (EU)" },
-	{ name: "Resend", does: "Sends Ostro's own emails, like sign-in codes and receipts", where: "United States" },
+	{ name: "Resend", does: "Sends Ostro Email's own emails, like sign-in codes and receipts", where: "United States" },
 	{ name: "Stripe", does: "Takes payments and keeps card details", where: "Ireland (EU) and United States" },
 	{ name: "OpenAI", does: "Checks newsletter content and names for abuse", where: "United States" },
 	{ name: "Upstash", does: "Schedules sending jobs", where: "EU and United States" },
@@ -20,10 +20,10 @@ const PROVIDERS = [
 
 export default function PrivacyPage() {
 	return (
-		<ArticleLegal title="Privacy policy" summary="What Ostro collects, why, who helps us run it, and the rights you have over it.">
+		<ArticleLegal title="Privacy policy" summary="What Ostro Email collects, why, who helps us run it, and the rights you have over it.">
 			<h2 id="who">Who we are</h2>
 			<p>
-				Ostro is an email marketing service run from Malta. For the personal data of people who use Ostro, visit our website or
+				Ostro Email is an email marketing service run from Malta. For the personal data of people who use Ostro Email, visit our website or
 				join the waitlist, we&rsquo;re the controller. Questions, or requests about your data, go to{" "}
 				<a href={`mailto:${LEGAL_CONTACT}`}>{LEGAL_CONTACT}</a>.
 			</p>
@@ -54,24 +54,24 @@ export default function PrivacyPage() {
 
 			<h2 id="processor">Your subscribers&rsquo; data</h2>
 			<p>
-				When you send with Ostro, the contacts you add or collect belong to you: you&rsquo;re their controller, and we process
-				their data only on your behalf and on your instructions, to run Ostro for you. That includes their email address, the
+				When you send with Ostro Email, the contacts you add or collect belong to you: you&rsquo;re their controller, and we process
+				their data only on your behalf and on your instructions, to run Ostro Email for you. That includes their email address, the
 				fields and tags you add, how and when they subscribed, whether they opened or clicked your emails (through a small image
-				and links that pass through Ostro), unsubscribes, bounces and spam complaints.
+				and links that pass through Ostro Email), unsubscribes, bounces and spam complaints.
 			</p>
 			<p>
-				Ostro keeps a shared list of addresses that bounced, complained or asked never to be emailed, stored as one-way hashes, so
-				no sender on Ostro emails them again. If you&rsquo;re a subscriber and want your data changed or deleted, the newsletter that
+				Ostro Email keeps a shared list of addresses that bounced, complained or asked never to be emailed, stored as one-way hashes, so
+				no sender on Ostro Email emails them again. If you&rsquo;re a subscriber and want your data changed or deleted, the newsletter that
 				emailed you can do it. Write to us if you can&rsquo;t reach them, and we&rsquo;ll pass it on.
 			</p>
 
 			<h2 id="cookies">Cookies</h2>
 			<p>
-				Ostro only uses the cookies it needs: one to keep you signed in, and one to remember which newsletter you have open. None
+				Ostro Email only uses the cookies it needs: one to keep you signed in, and one to remember which newsletter you have open. None
 				are used to track you across sites.
 			</p>
 
-			<h2 id="providers">Who helps us run Ostro</h2>
+			<h2 id="providers">Who helps us run Ostro Email</h2>
 			<p>These companies process data for us, under contracts that limit them to doing so:</p>
 			<table>
 				<thead>

@@ -13,7 +13,7 @@ const STEPS = [
 	},
 	{
 		title: "Bring your contacts",
-		text: "Import from Mailchimp or a spreadsheet. Ostro checks every address on the way in.",
+		text: "Import from Mailchimp or a spreadsheet. Ostro Email checks every address on the way in.",
 		tags: ["Mailchimp import", "CSV", "Tags"],
 		gradient: "linear-gradient(135deg, #F3B9A6, #E8754A 55%, #12293D)",
 	},
@@ -25,7 +25,7 @@ const STEPS = [
 	},
 	{
 		title: "Publish every issue",
-		text: "Each newsletter gets its own website, on Ostro or your domain, ready to share and found on Google.",
+		text: "Each newsletter gets its own website, on Ostro Email or your domain, ready to share and found on Google.",
 		tags: ["Newsletter website", "Your domain", "SEO"],
 		gradient: "linear-gradient(135deg, #2E4A63, #C9D4DF 55%, #F3B9A6)",
 	},
@@ -80,7 +80,7 @@ export default function SectionSteps() {
 	return (
 		<section id="how-it-works" className="scroll-mt-24 py-20 sm:py-24">
 			<div className="max-w-2xl">
-				<h2 className="text-3xl font-semibold tracking-tight text-balance">How Ostro works</h2>
+				<h2 className="text-3xl font-semibold tracking-tight text-balance">How Ostro Email works</h2>
 				<p className="mt-4 text-[17px] leading-8 text-pretty text-muted-foreground">
 					From your first contact to your hundredth issue, in eight steps.
 				</p>

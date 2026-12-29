@@ -122,7 +122,7 @@ function paid(user, { renewals = 0, amount = 1900 } = {}) {
 
 const requestsTo = (method, path) => stripe.requests.filter((request) => request.method === method && request.path === path);
 const loadAccount = (user) => m.Account.findById(user.accountId).lean();
-const emailsTo = (since, email) => platformEmails.slice(since).filter(({ to, subject }) => [to].flat().includes(email) && subject.startsWith("[Ostro]"));
+const emailsTo = (since, email) => platformEmails.slice(since).filter(({ to, subject }) => [to].flat().includes(email) && subject.startsWith("[Ostro Email]"));
 
 async function customer(email) {
 	const user = await signIn(email);

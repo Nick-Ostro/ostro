@@ -624,7 +624,7 @@ describe("the content check before a send", () => {
 		);
 		assert.ok(!JSON.stringify(held).includes("fake bank"), "the notification never says why");
 		const [heldEmail] = emailsTo("review-held@example.com", emailsBefore);
-		assert.equal(heldEmail?.subject, "[Ostro] Issue under review", "by email too");
+		assert.equal(heldEmail?.subject, "[Ostro Email] Issue under review", "by email too");
 		assert.ok(!heldEmail.text.includes("fake bank"), "the email never says why");
 		await as(user, () => m.notifications.markNotificationsRead(listed.map(({ id: shown }) => shown)));
 
@@ -642,7 +642,7 @@ describe("the content check before a send", () => {
 		);
 		assert.deepEqual(
 			emailsTo("review-held@example.com", emailsBefore).map(({ subject }) => subject),
-			["[Ostro] Issue under review", "[Ostro] Issue approved"],
+			["[Ostro Email] Issue under review", "[Ostro Email] Issue approved"],
 			"its owner gets the decision by email"
 		);
 	});
@@ -682,7 +682,7 @@ describe("the content check before a send", () => {
 		assert.equal(campaign.pauseReason, "This issue can't be sent: Phishing isn't allowed");
 		assert.equal(campaign.review.decision, "rejected");
 		const toOwner = emailsTo("review-rejected@example.com", emailsBefore);
-		assert.ok(toOwner.some(({ subject, text }) => subject === "[Ostro] An issue can't be sent" && text.includes("Phishing isn't allowed.\n")));
+		assert.ok(toOwner.some(({ subject, text }) => subject === "[Ostro Email] An issue can't be sent" && text.includes("Phishing isn't allowed.\n")));
 		assert.equal((await m.Account.findById(user.accountId).lean()).pauseReason, "Phishing isn't allowed");
 		assert.equal((await m.Account.findById(user.accountId).lean()).status, "paused");
 	});
@@ -710,7 +710,7 @@ describe("the content check before a send", () => {
 
 		const refused = await sendWith("revoked", "review-revoked@example.com");
 		const [email, ...others] = aboutTheCheck();
-		assert.equal(email?.subject, "[Ostro] Action needed: OpenAI refuses the content check");
+		assert.equal(email?.subject, "[Ostro Email] Action needed: OpenAI refuses the content check");
 		assert.deepEqual(others, []);
 		assert.ok(email.text.includes(`OpenAI /moderations answered 401 (invalid_api_key). OpenAI /responses answered 401 (invalid_api_key). ${refused}`));
 		assert.ok(email.text.includes("check OPENAI_MODERATION_API_KEY"));
@@ -727,7 +727,7 @@ describe("the content check before a send", () => {
 			assert.deepEqual([campaign.status, campaign.pauseCode, campaign.review.outcome, campaign.review.categories], ["paused", "content_review", "block", ["check_failed"]]);
 			assert.equal(await countMessages(user, id), 0, "nothing went out");
 			const [toAdmins] = emailsTo("admin@example.com", emailsBefore);
-			assert.equal(toAdmins.subject, "[Ostro] Action needed: Issue held for review");
+			assert.equal(toAdmins.subject, "[Ostro Email] Action needed: Issue held for review");
 			assert.match(toAdmins.text, new RegExp(`The content check couldn't clear campaign ${id} of account ${user.accountId}: check failed \\(OpenAI /`));
 
 			answer = "clean";
@@ -740,7 +740,7 @@ describe("the content check before a send", () => {
 		const id = await draft(user);
 		const emailsBefore = platformEmails.length;
 		assert.deepEqual(await as(user, () => m.campaigns.sendCampaign(id, {})), { ok: true, held: true });
-		assert.ok(emailsTo("admin@example.com", emailsBefore).some(({ subject }) => subject === "[Ostro] Action needed: Issue held for review"));
+		assert.ok(emailsTo("admin@example.com", emailsBefore).some(({ subject }) => subject === "[Ostro Email] Action needed: Issue held for review"));
 		const { occurrences } = await m.Alert.findOne({ accountId: null, key: "content-check-failed:refused" }).lean();
 		const waiting = `OpenAI /moderations answered 401 (invalid_api_key). OpenAI /responses answered 401 (invalid_api_key). Campaign ${id} of account ${user.accountId} waits for you.`;
 		assert.ok(occurrences.some(({ detail }) => detail === waiting), "every check fails until it's fixed, so the admins hear of the key too");
@@ -784,7 +784,7 @@ describe("the content check before a send", () => {
 			assert.deepEqual(toAdmins(), [], "a burst counts once, and twice in 24 hours is still a one-off");
 			offset += 20 * 3_600_000;
 			await fail("Later 2");
-			assert.deepEqual(toAdmins(), ["[Ostro] Action needed: Content check keeps failing"]);
+			assert.deepEqual(toAdmins(), ["[Ostro Email] Action needed: Content check keeps failing"]);
 		} finally {
 			Date.now = realNow;
 		}
@@ -834,11 +834,11 @@ describe("the content check before a send", () => {
 		await as(user, () => m.campaigns.sendCampaign(another, {}));
 		assert.equal((await load(user, another)).pauseCode, "content_review");
 		const toAdmins = emailsTo("admin@example.com", emailsBefore).map(({ subject }) => subject);
-		assert.equal(toAdmins.filter((subject) => subject === "[Ostro] Action needed: Over the check limit, held for review").length, 1, "one alert for the account");
-		assert.equal(toAdmins.filter((subject) => subject === "[Ostro] Action needed: Issue held for review").length, 0);
+		assert.equal(toAdmins.filter((subject) => subject === "[Ostro Email] Action needed: Over the check limit, held for review").length, 1, "one alert for the account");
+		assert.equal(toAdmins.filter((subject) => subject === "[Ostro Email] Action needed: Issue held for review").length, 0);
 		assert.deepEqual(
 			emailsTo("review-budget@example.com", emailsBefore).map(({ subject }) => subject),
-			["[Ostro] Issue under review", "[Ostro] Issue under review"],
+			["[Ostro Email] Issue under review", "[Ostro Email] Issue under review"],
 			"the owner hears each one waits, never why"
 		);
 
@@ -985,10 +985,10 @@ describe("tips before a send or a schedule", () => {
 		assert.equal((await load(user, id)).pauseCode, "content_review");
 		assert.equal(await countMessages(user, id), 0);
 		const subjects = emailsTo("admin@example.com", emailsBefore).map(({ subject }) => subject);
-		assert.equal(subjects.filter((subject) => subject === "[Ostro] Action needed: Issue held for review").length, 1);
-		assert.ok(!subjects.includes("[Ostro] Draft would be held"), "one alert for one send");
+		assert.equal(subjects.filter((subject) => subject === "[Ostro Email] Action needed: Issue held for review").length, 1);
+		assert.ok(!subjects.includes("[Ostro Email] Draft would be held"), "one alert for one send");
 		const toOwner = emailsTo("tips-held@example.com", emailsBefore);
-		assert.deepEqual(toOwner.map(({ subject }) => subject), ["[Ostro] Issue under review"], "its owner hears it waits");
+		assert.deepEqual(toOwner.map(({ subject }) => subject), ["[Ostro Email] Issue under review"], "its owner hears it waits");
 		assert.ok(!/fake bank|phishing/i.test(toOwner[0].text), "never why");
 	});
 
@@ -1040,7 +1040,7 @@ describe("tips before a send or a schedule", () => {
 		assert.equal(openaiRequests.length, requestsBefore);
 		assert.equal((await load(user, id)).pauseCode, "content_review");
 		const toAdmins = emailsTo("admin@example.com", emailsBefore);
-		assert.deepEqual(toAdmins.map(({ subject }) => subject), ["[Ostro] Action needed: Issue held for review"]);
+		assert.deepEqual(toAdmins.map(({ subject }) => subject), ["[Ostro Email] Action needed: Issue held for review"]);
 		assert.ok(toAdmins[0].text.includes(`/admin/campaigns/${id}`));
 	});
 
@@ -1162,7 +1162,7 @@ describe("the content check of a newsletter's own welcome, confirmation and last
 		assert.deepEqual(saved.confirmation.review, { status: "in_review", note: null });
 		assert.equal(saved.confirmation.isCustom, true);
 		const toAdmins = emailsTo("admin@example.com", emailsBefore);
-		assert.ok(toAdmins.some(({ subject, text }) => subject === "[Ostro] Action needed: Confirmation email held for review" && text.includes(`/admin/newsletters/${user.newsletterId}`)));
+		assert.ok(toAdmins.some(({ subject, text }) => subject === "[Ostro Email] Action needed: Confirmation email held for review" && text.includes(`/admin/newsletters/${user.newsletterId}`)));
 		assert.equal(emailsTo("signup-held@example.com", emailsBefore).length, 0, "the owner only sees In review");
 
 		const listed = await api(user, "GET", "/newsletters");
@@ -1197,7 +1197,7 @@ describe("the content check of a newsletter's own welcome, confirmation and last
 		assert.ok(
 			toOwner.some(
 				({ subject, text }) =>
-					subject === "[Ostro] Your welcome email can't be sent" &&
+					subject === "[Ostro Email] Your welcome email can't be sent" &&
 					text.includes("Phishing isn't allowed. New subscribers get no welcome email until you change it.")
 			)
 		);
@@ -1247,7 +1247,7 @@ describe("the content check of a newsletter's own welcome, confirmation and last
 		assert.equal(saved.lastChance.isCustom, true);
 		assert.ok(!JSON.stringify(saved).includes(REASON), "the API never shows the check's reasons");
 		const toAdmins = emailsTo("admin@example.com", emailsBefore);
-		assert.ok(toAdmins.some(({ subject, text }) => subject === "[Ostro] Action needed: Last-chance email held for review" && text.includes(`/admin/newsletters/${user.newsletterId}`)));
+		assert.ok(toAdmins.some(({ subject, text }) => subject === "[Ostro Email] Action needed: Last-chance email held for review" && text.includes(`/admin/newsletters/${user.newsletterId}`)));
 		assert.equal(await sendLastChance(user), "Do you still want cleanup-held news?", "the built-in one goes out");
 
 		const CleanupPage = (await import("../app/(app)/newsletters/cleanup/page.js")).default;
@@ -1312,7 +1312,7 @@ describe("the content check of a newsletter's own welcome, confirmation and last
 		assert.deepEqual((await api(user, "PATCH", `/newsletters/${user.newsletterId}`, WELCOME)).welcome.review, { status: "in_review", note: null });
 		assert.deepEqual((await loadReviews(user)).welcome.categories, ["check_failed"]);
 		const [toAdmins] = emailsTo("admin@example.com", emailsBefore);
-		assert.equal(toAdmins.subject, "[Ostro] Action needed: Welcome email held for review");
+		assert.equal(toAdmins.subject, "[Ostro Email] Action needed: Welcome email held for review");
 		assert.match(toAdmins.text, /New subscribers get no welcome email until you decide, or the check runs again in an hour\./);
 
 		answer = "clean";

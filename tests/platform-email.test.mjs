@@ -8,7 +8,7 @@ import { platformSent, sent as sesEmails } from "./stubs/ses.mjs";
 // email provider; on a self-hosted server Resend when it's set up, else the provider. Customers' emails
 // (issues, welcome, confirmation, last-chance, tests) always go through the provider.
 const SELF_HOSTED = { OSTRO_CLOUD: "", EMAIL_FROM: "Ostro <login@mail.selfhost.dev>" };
-const CODE_SUBJECT = /^\d{6} is your Ostro code$/;
+const CODE_SUBJECT = /^\d{6} is your Ostro Email code$/;
 
 // The header mail apps read the code from, bound to APP_URL's origin.
 function otpToken(subject) {
@@ -70,11 +70,11 @@ describe("Ostro", () => {
 		await withEnv(POSTSHIBA_ENV, async () => assert.deepEqual(await requestCode("cloud-ps@example.com"), { email: "cloud-ps@example.com" }));
 		assert.deepEqual(added(before), { resend: 3, ses: 0, postshiba: 0, customer: 0 });
 		assert.deepEqual(platformEmails.at(-3).to, ["cloud@example.com"]);
-		assert.equal(platformEmails.at(-3).from, "Ostro <hello@r.ostro.email>", "from a subdomain, apart from ostro.email");
+		assert.equal(platformEmails.at(-3).from, "Ostro Email <hello@r.ostro.email>", "from a subdomain, apart from ostro.email");
 		assert.equal(platformEmails.at(-3).reply_to, "hello@ostro.email", "replies reach support");
 		assert.deepEqual(platformEmails.at(-3).headers, { "OTP-Token": otpToken(platformEmails.at(-3).subject) });
 		assert.deepEqual(platformEmails.at(-2).to, ["admin@example.com"]);
-		assert.equal(platformEmails.at(-2).subject, "[Ostro] Action needed: Cloud alert");
+		assert.equal(platformEmails.at(-2).subject, "[Ostro Email] Action needed: Cloud alert");
 		assert.equal(platformEmails.at(-2).headers, undefined, "an alert carries no code");
 	});
 
@@ -87,9 +87,9 @@ describe("Ostro", () => {
 			assert.deepEqual(await requestCode("urgent-owner@example.com"), { email: "urgent-owner@example.com" });
 		});
 		const replyTo = (subject) => platformEmails.findLast((email) => email.subject === subject).reply_to;
-		assert.equal(replyTo("[Ostro] Blocked for the test"), "owner-help@example.com");
-		assert.equal(replyTo("[Ostro] Warned for the test"), "hello@ostro.email", "a warning");
-		assert.equal(replyTo("[Ostro] Action needed: For the admins"), "hello@ostro.email", "the admins' own alerts");
+		assert.equal(replyTo("[Ostro Email] Blocked for the test"), "owner-help@example.com");
+		assert.equal(replyTo("[Ostro Email] Warned for the test"), "hello@ostro.email", "a warning");
+		assert.equal(replyTo("[Ostro Email] Action needed: For the admins"), "hello@ostro.email", "the admins' own alerts");
 		assert.equal(platformEmails.at(-1).reply_to, "hello@ostro.email", "a sign-in code");
 	});
 
@@ -147,7 +147,7 @@ describe("self-hosted server", () => {
 		assert.deepEqual([code.from, code.to, code.tenantName, code.configurationSet], ["Ostro <login@mail.selfhost.dev>", "self-ses@example.com", undefined, undefined]);
 		assert.match(code.subject, CODE_SUBJECT);
 		assert.deepEqual(code.headers, { "OTP-Token": otpToken(code.subject) }, "SES carries the header too");
-		assert.deepEqual([alert.to, alert.subject], ["admin@example.com", "[Ostro] Action needed: Self-hosted alert"]);
+		assert.deepEqual([alert.to, alert.subject], ["admin@example.com", "[Ostro Email] Action needed: Self-hosted alert"]);
 		assert.equal(alert.replyTo, null, "replies go to EMAIL_FROM");
 
 		await withEnv({ ...SELF_HOSTED, RESEND_API_KEY: "" }, () =>

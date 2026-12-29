@@ -395,8 +395,8 @@ describe("search engines", () => {
 	test("sign-in is indexed on Ostro as its log-in page, at one address, and stays out of search on a self-hosted server", async () => {
 		const { generateMetadata } = await importFile("app/signin/page.js");
 		assert.deepEqual(await withEnv({ OSTRO_CLOUD: "true", APP_URL: SITE_URL }, () => generateMetadata()), {
-			title: { absolute: "Log in to Ostro" },
-			description: "Log in to Ostro, or sign up, with Google or a code sent to your email.",
+			title: { absolute: "Log in to Ostro Email" },
+			description: "Log in to Ostro Email, or sign up, with Google or a code sent to your email.",
 			robots: { index: true, follow: true },
 			alternates: { canonical: `${SITE_URL}/signin` },
 		});
@@ -434,7 +434,7 @@ describe("search engines", () => {
 		const { siteHost } = m.siteExtensions;
 		assert.equal(metadata.metadataBase.href, siteHost ? `https://${siteHost}/` : new URL("/", m.config.getAppUrl()).href);
 		assert.deepEqual(metadata.robots, { index: true, follow: true });
-		assert.deepEqual(metadata.openGraph, { type: "website", siteName: "Ostro", locale: "en_US", url: "./" });
+		assert.deepEqual(metadata.openGraph, { type: "website", siteName: "Ostro Email", locale: "en_US", url: "./" });
 		assert.equal(metadata.twitter.card, "summary_large_image");
 		assert.deepEqual((await importFile("app/layout.js")).metadata.robots, { index: false, follow: false }, "the app's own pages stay out of search");
 	});
@@ -460,7 +460,7 @@ describe("search engines", () => {
 		const response = (await importFile("app/site.webmanifest/route.js")).GET();
 		assert.equal(response.headers.get("content-type"), "application/manifest+json");
 		const manifest = await response.json();
-		assert.equal(manifest.name, "Ostro");
+		assert.equal(manifest.name, "Ostro Email");
 		assert.equal(manifest.start_url, "/");
 		assert.deepEqual(manifest.icons.map(({ sizes }) => sizes), ["192x192", "512x512"]);
 		for (const { src, sizes, type } of manifest.icons) {

@@ -108,10 +108,10 @@ describe("inviting", () => {
 	test("the owner invites by name, address and role: an email with a link, the newsletter's name escaped, replies to the owner", async () => {
 		assert.deepEqual(await invite(owner, ids.first, { name: "Mia", email: "Mia@Example.com" }), { ok: true, email: "mia@example.com" });
 		const email = lastInvitation("mia@example.com");
-		assert.equal(email.subject, "Join Field <b>notes</b> on Ostro");
+		assert.equal(email.subject, "Join Field <b>notes</b> on Ostro Email");
 		assert.match(email.html, /Field &lt;b&gt;notes&lt;\/b&gt;/);
 		assert.doesNotMatch(email.html, /<b>notes/);
-		assert.match(email.text, /olivia@example\.com invited you to work on Field <b>notes<\/b> with them on Ostro, as a member/);
+		assert.match(email.text, /olivia@example\.com invited you to work on Field <b>notes<\/b> with them on Ostro Email, as a member/);
 		assert.equal(email.reply_to, "olivia@example.com");
 		assert.ok(email.token, "the link carries a token");
 		const stored = await findMember(ids.first, "mia@example.com");

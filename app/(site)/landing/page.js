@@ -25,7 +25,7 @@ const FEATURES = [
 	{
 		icon: Globe,
 		title: "A website for every newsletter",
-		text: "Each issue is published online too, on Ostro or your own domain, so it can be shared, found on Google and read later.",
+		text: "Each issue is published online too, on Ostro Email or your own domain, so it can be shared, found on Google and read later.",
 	},
 	{
 		icon: Sparkles,
@@ -35,7 +35,7 @@ const FEATURES = [
 	{
 		icon: ShieldCheck,
 		title: "Deliverability built in",
-		text: "Ostro warms up new senders and pauses a send when bounces or complaints climb, before they hurt your reputation.",
+		text: "Ostro Email warms up new senders and pauses a send when bounces or complaints climb, before they hurt your reputation.",
 	},
 	{
 		icon: Import,
@@ -63,15 +63,15 @@ const QUESTIONS = [
 	},
 	{
 		question: "Can I move from Mailchimp?",
-		answer: "Yes. Export your audience from Mailchimp and import it into Ostro in a few minutes. Your contacts and their details come with it.",
+		answer: "Yes. Export your audience from Mailchimp and import it into Ostro Email in a few minutes. Your contacts and their details come with it.",
 	},
 	{
 		question: "What happens if I go over my plan?",
 		answer: "Your dashboard shows how much of your plan you’ve used. Move up to Pro at any time, or yearly if you’d rather save.",
 	},
 	{
-		question: "Who is behind Ostro?",
-		answer: "Ostro is made in Malta by a marketer who has sent newsletters for years and wanted a tool that keeps emails out of spam.",
+		question: "Who is behind Ostro Email?",
+		answer: "Ostro Email is made in Malta by a marketer who has sent newsletters for years and wanted a tool that keeps emails out of spam.",
 	},
 ];
 
@@ -91,7 +91,7 @@ export default function LandingPage() {
 						<span className="bg-gradient-to-r from-[#F3B9A6] via-[#E8754A] to-[#C4471F] bg-clip-text text-transparent">people actually read</span>
 					</h1>
 					<p className="mt-7 max-w-2xl text-lg leading-8 text-pretty text-[#C9D4DF]">
-						Ostro gives you a drag-and-drop editor, a website for every issue and a list that cleans itself, so your emails keep landing in
+						Ostro Email gives you a drag-and-drop editor, a website for every issue and a list that cleans itself, so your emails keep landing in
 						the inbox.
 					</p>
 					<ButtonGetStarted className="mt-10" />
@@ -109,7 +109,7 @@ export default function LandingPage() {
 				<div className="max-w-2xl">
 					<h2 className="text-3xl font-semibold tracking-tight text-balance">Everything you need to send, nothing you don’t</h2>
 					<p className="mt-4 text-[17px] leading-8 text-pretty text-muted-foreground">
-						Write it, send it, and let Ostro look after the parts that usually go wrong.
+						Write it, send it, and let Ostro Email look after the parts that usually go wrong.
 					</p>
 				</div>
 				<div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -190,7 +190,7 @@ export default function LandingPage() {
 			</section>
 
 			<section className="mb-20 rounded-3xl bg-[#12293D] px-6 py-16 text-center text-white sm:mb-28 sm:px-12">
-				<h2 className="mx-auto max-w-xl text-3xl font-semibold tracking-tight text-balance">Start sending with Ostro</h2>
+				<h2 className="mx-auto max-w-xl text-3xl font-semibold tracking-tight text-balance">Start sending with Ostro Email</h2>
 				<p className="mx-auto mt-4 max-w-lg text-[17px] leading-8 text-pretty text-[#C9D4DF]">
 					Sign up for free, bring your contacts and send your first newsletter today.
 				</p>

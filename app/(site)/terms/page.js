@@ -5,24 +5,24 @@ import { YEARLY_MONTHS } from "@/lib/plans";
 
 export const metadata = {
 	title: "Terms of service",
-	description: "The terms for using Ostro, including what you can and can't send.",
+	description: "The terms for using Ostro Email, including what you can and can't send.",
 	alternates: { canonical: "/terms" },
 };
 
 export default function TermsPage() {
 	return (
-		<ArticleLegal title="Terms of service" summary="The agreement between you and Ostro when you use it. Plain words, as far as we can.">
+		<ArticleLegal title="Terms of service" summary="The agreement between you and Ostro Email when you use it. Plain words, as far as we can.">
 			<h2 id="who">Who we are</h2>
 			<p>
-				Ostro is an email marketing service run from Malta. In these terms, &ldquo;Ostro&rdquo;, &ldquo;we&rdquo; and &ldquo;us&rdquo;
-				mean the operator of Ostro, and &ldquo;you&rdquo; means the person or business using it. You can reach us at{" "}
+				Ostro Email is an email marketing service run from Malta. In these terms, &ldquo;Ostro Email&rdquo;, &ldquo;we&rdquo; and &ldquo;us&rdquo;
+				mean the operator of Ostro Email, and &ldquo;you&rdquo; means the person or business using it. You can reach us at{" "}
 				<a href={`mailto:${LEGAL_CONTACT}`}>{LEGAL_CONTACT}</a>.
 			</p>
-			<p>By creating an account or using Ostro, you agree to these terms and to our <Link href="/privacy">privacy policy</Link>.</p>
+			<p>By creating an account or using Ostro Email, you agree to these terms and to our <Link href="/privacy">privacy policy</Link>.</p>
 
 			<h2 id="service">The service</h2>
 			<p>
-				Ostro lets you write, send and publish newsletters and email campaigns, manage your contacts, and connect other tools
+				Ostro Email lets you write, send and publish newsletters and email campaigns, manage your contacts, and connect other tools
 				through its API. It&rsquo;s meant for businesses and professionals: you need to be at least 18 and able to agree to these
 				terms on behalf of whoever you send for.
 			</p>
@@ -32,7 +32,7 @@ export default function TermsPage() {
 			</p>
 
 			<h2 id="sending">What you can send</h2>
-			<p>Ostro only works if inboxes trust the emails it sends. So when you send with Ostro, you agree to:</p>
+			<p>Ostro Email only works if inboxes trust the emails it sends. So when you send with Ostro Email, you agree to:</p>
 			<ul>
 				<li>
 					<strong>Only email people who asked to hear from you.</strong> They signed up, bought from you recently and were told they
@@ -42,12 +42,12 @@ export default function TermsPage() {
 					<strong>Never use bought, rented, shared or scraped lists</strong>, or addresses collected for another purpose.
 				</li>
 				<li>
-					<strong>Keep the unsubscribe link</strong> Ostro adds, and never bring back someone who unsubscribed, bounced or marked
+					<strong>Keep the unsubscribe link</strong> Ostro Email adds, and never bring back someone who unsubscribed, bounced or marked
 					you as spam without their fresh consent.
 				</li>
 				<li>
 					<strong>Say who you are</strong>: send from a name and address your readers recognise, and include your postal address,
-					as Ostro asks you to.
+					as Ostro Email asks you to.
 				</li>
 				<li>
 					<strong>Send nothing illegal, deceptive or harmful</strong>: no phishing, malware, scams, impersonation, hateful or
@@ -59,7 +59,7 @@ export default function TermsPage() {
 				</li>
 			</ul>
 			<p>
-				Ostro checks new senders and their content, watches bounces and spam complaints, and may pause a send, ask you questions,
+				Ostro Email checks new senders and their content, watches bounces and spam complaints, and may pause a send, ask you questions,
 				or block an account that breaks these rules or puts other senders at risk. We&rsquo;ll tell you why when we do.
 			</p>
 
@@ -77,8 +77,8 @@ export default function TermsPage() {
 
 			<h2 id="content">Your content</h2>
 			<p>
-				Your newsletters, contacts and everything else you put in Ostro stay yours. You give us permission to store, process and
-				send them only as needed to run Ostro for you, including publishing the issues you choose to put on your newsletter
+				Your newsletters, contacts and everything else you put in Ostro Email stay yours. You give us permission to store, process and
+				send them only as needed to run Ostro Email for you, including publishing the issues you choose to put on your newsletter
 				website. For your contacts&rsquo; personal data, you&rsquo;re the controller and we process it on your behalf, as the{" "}
 				<Link href="/privacy#processor">privacy policy</Link> describes.
 			</p>
@@ -86,15 +86,15 @@ export default function TermsPage() {
 
 			<h2 id="open-source">Open source</h2>
 			<p>
-				Ostro&rsquo;s code is open source under the GNU Affero General Public License, version 3, and{" "}
+				Ostro Email&rsquo;s code is open source under the GNU Affero General Public License, version 3, and{" "}
 				<a href="https://github.com/Nick-Ostro/ostro">available on GitHub</a>. That licence covers the code. These terms cover the
 				service we run.
 			</p>
 
 			<h2 id="availability">Availability and liability</h2>
 			<p>
-				We work hard to keep Ostro running and your emails delivered, but we can&rsquo;t promise it will always be available or that
-				every email reaches every inbox: that depends on mailbox providers too. Ostro is provided &ldquo;as is&rdquo;.
+				We work hard to keep Ostro Email running and your emails delivered, but we can&rsquo;t promise it will always be available or that
+				every email reaches every inbox: that depends on mailbox providers too. Ostro Email is provided &ldquo;as is&rdquo;.
 			</p>
 			<p>
 				As far as the law allows, we&rsquo;re not liable for indirect losses, like lost profits or lost data, and our total
@@ -106,12 +106,12 @@ export default function TermsPage() {
 			<p>
 				You can delete your account at any time from your account page. It&rsquo;s deleted for good after {DELETION_GRACE_DAYS}{" "}
 				days, and until then you can restore it. We may suspend or close an account that breaks these terms, fails to pay, or
-				puts Ostro or other senders at risk.
+				puts Ostro Email or other senders at risk.
 			</p>
 
 			<h2 id="changes">Changes and law</h2>
 			<p>
-				We may update these terms as Ostro changes. If a change matters, we&rsquo;ll tell you by email before it applies. These terms
+				We may update these terms as Ostro Email changes. If a change matters, we&rsquo;ll tell you by email before it applies. These terms
 				are governed by the laws of Malta, and the courts of Malta handle any dispute, without taking away the rights consumer law
 				gives you where you live.
 			</p>

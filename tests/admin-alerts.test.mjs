@@ -77,7 +77,7 @@ test("Send a test alert emails the alert addresses, records nothing, stops after
 	assert.deepEqual(await as(admin, () => m.actions.sendTestAlertAction()), { sentTo: ["ops@example.com"] });
 	const email = platformEmails.at(-1);
 	assert.deepEqual(email.to, ["ops@example.com"]);
-	assert.equal(email.subject, "[Ostro] Test alert");
+	assert.equal(email.subject, "[Ostro Email] Test alert");
 	assert.equal(await m.Alert.countDocuments(), alertsBefore, "nothing shows in Needs a look");
 
 	await withEnv({ ADMIN_ALERT_EMAILS: "alerts@example.com, not an address" }, async () => {
