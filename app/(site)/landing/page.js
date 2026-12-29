@@ -1,6 +1,7 @@
 import { Bot, Globe, Import, LayoutTemplate, ShieldCheck, Sparkles } from "lucide-react";
 import ButtonGetStarted, { SIGNUP_PATH } from "@/components/marketing/ButtonGetStarted";
 import CarouselShowcase from "@/components/marketing/CarouselShowcase";
+import { ModeForced } from "@/components/ProviderTheme";
 import ScriptJsonLd from "@/components/ScriptJsonLd";
 import { APP_NAME } from "@/lib/config";
 import { formatNumber } from "@/lib/format";
@@ -76,6 +77,8 @@ const QUESTIONS = [
 export default function LandingPage() {
 	return (
 		<>
+			{/* Always light, whatever the visitor's device: the help center and the docs keep their choice. */}
+			<ModeForced mode="light" />
 			<section className="relative isolate overflow-hidden bg-[#0B1A28] px-4 text-white sm:px-6 lg:px-8">
 				<div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
 					<div className="absolute top-full left-1/2 size-[56rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(196_71_31/0.55),transparent)] blur-2xl" />

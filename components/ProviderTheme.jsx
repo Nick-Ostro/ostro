@@ -26,6 +26,7 @@ export function ModeForced({ mode }) {
 	const setForcedMode = use(ForcedModeContext);
 	const value = mode === "dark" ? "dark" : "light";
 	useEffect(() => {
+		document.documentElement.dataset.forcedMode = value;
 		setForcedMode(value);
 		return () => {
 			delete document.documentElement.dataset.forcedMode;

@@ -52,7 +52,10 @@ export default function FooterSite() {
 							© {currentYear()} {company.name}, {company.address}
 						</p>
 					)}
-					<ButtonThemeToggle />
+					{/* A page that forces a mode (ModeForced) has no choice to offer. */}
+					<div className="in-data-[forced-mode]:hidden">
+						<ButtonThemeToggle />
+					</div>
 				</div>
 			</div>
 		</footer>

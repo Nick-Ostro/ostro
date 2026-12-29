@@ -69,6 +69,7 @@ test("the landing page shows the plans as billing prices them, and every call to
 	assert.equal((html.match(/href="\/signin"/g) ?? []).length, PLANS.length + 2, "the hero, each plan and the band at the end");
 	assert.equal((html.match(/Get started for free/g) ?? []).length, PLANS.length + 2);
 	assert.deepEqual(m.siteExtensions.headerAction, { href: "/signin", label: "Get started" });
+	assert.match(html, /root\.dataset\.forcedMode="light"/, "light, whatever the visitor's device");
 	assert.match(html, /aria-roledescription="carousel"/);
 	assert.equal((html.match(/aria-label="Card \d"/g) ?? []).length, 5, "a dot for each card");
 	assert.match(html, /aria-label="Previous"[\s\S]*aria-label="Next"/);
