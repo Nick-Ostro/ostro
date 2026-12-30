@@ -5,6 +5,13 @@ import { ChevronDown } from "lucide-react";
 import VideoLoop from "@/components/marketing/VideoLoop";
 import { cn } from "@/lib/utils";
 
+const WRITE_VIDEO = {
+	src: "/marketing/write-with-blocks.mp4",
+	poster: "/marketing/write-with-blocks.jpg",
+	label: "A restaurant builds a newsletter from blocks, drags its button up, then checks it on a phone",
+};
+
+// Every step but the first shows step 3's video until it has its own, and its gradient if it has none.
 const STEPS = [
 	{
 		title: "Make it yours",
@@ -21,42 +28,49 @@ const STEPS = [
 		text: "Import from Mailchimp or a spreadsheet. Ostro Email checks every address on the way in.",
 		tags: ["Mailchimp import", "CSV", "Tags"],
 		gradient: "linear-gradient(135deg, #F3B9A6, #E8754A 55%, #12293D)",
+		video: WRITE_VIDEO,
 	},
 	{
 		title: "Write with blocks",
 		text: "Drag in text, pictures, buttons, columns and social links, and see it on desktop and phone as you go.",
 		tags: ["Drag and drop", "Columns", "Phone preview"],
 		gradient: "linear-gradient(135deg, #C9D4DF, #5B7590 55%, #12293D)",
+		video: WRITE_VIDEO,
 	},
 	{
 		title: "Publish every issue",
 		text: "Each newsletter gets its own website, on Ostro Email or your domain, ready to share and found on Google.",
 		tags: ["Newsletter website", "Your domain", "SEO"],
 		gradient: "linear-gradient(135deg, #2E4A63, #C9D4DF 55%, #F3B9A6)",
+		video: WRITE_VIDEO,
 	},
 	{
 		title: "Send to the inbox",
 		text: "New senders warm up gradually, and a send pauses itself if bounces or complaints climb.",
 		tags: ["Warm-up", "Auto-pause", "Your sending domain"],
 		gradient: "linear-gradient(135deg, #C4471F, #7A2E1A 55%, #0B1A28)",
+		video: WRITE_VIDEO,
 	},
 	{
 		title: "Grow on autopilot",
 		text: "Signup forms for your site, and welcome emails that go out on their own.",
 		tags: ["Signup forms", "Automations", "Double opt-in"],
 		gradient: "linear-gradient(135deg, #0B1A28, #2E4A63 55%, #E8754A)",
+		video: WRITE_VIDEO,
 	},
 	{
 		title: "Hand it to your AI",
 		text: "Connect ChatGPT, Claude or your own tools, and let them draft, schedule and report for you.",
 		tags: ["MCP", "API", "ChatGPT and Claude"],
 		gradient: "linear-gradient(135deg, #F3B9A6, #C9D4DF 55%, #2E4A63)",
+		video: WRITE_VIDEO,
 	},
 	{
 		title: "Keep your list healthy",
 		text: "Readers who stop opening get one last-chance email, then rest, so you stop paying for people who never read.",
 		tags: ["List cleaning", "Reports", "Fewer bounces"],
 		gradient: "linear-gradient(135deg, #5B7590, #12293D 55%, #C4471F)",
+		video: WRITE_VIDEO,
 	},
 ];
 
