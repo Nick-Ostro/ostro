@@ -119,8 +119,8 @@ export default async function LayoutDashboard({ user, account, ownAccount = acco
 }
 
 // The owner's bar across the top, one at a time: a block first, then no plan, then a plan that's ending.
-function BannerAccount({ account, hasPlan, plans }) {
+export function BannerAccount({ account, hasPlan, plans }) {
 	if (isBlocked(account)) return <BannerBlocked account={account} />;
-	if (isCloud() && !hasPlan) return <BannerPlan account={account} plans={plans} />;
+	if (isCloud() && !hasPlan) return account.dismissedNudges?.planBar ? null : <BannerPlan account={account} plans={plans} />;
 	return isPlanEnding(account) ? <BannerPlanEnding account={account} /> : null;
 }

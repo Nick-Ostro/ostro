@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import ShellBannerPlan from "@/components/ShellBannerPlan";
+import ShellBannerPlan, { ButtonClosePlanBar } from "@/components/ShellBannerPlan";
 import { Button } from "@/components/ui/button";
 import { formatPrice } from "@/lib/format";
 import { getRecommendedPlanId } from "@/lib/onboarding";
@@ -18,7 +18,7 @@ export default function BannerPlan({ account, plans }) {
 		<ShellBannerPlan>
 			<div
 				data-plan-bar
-				className="sticky top-0 z-40 flex h-(--plan-bar-height) items-center justify-center gap-3 bg-foreground px-3 text-background sm:gap-4 sm:px-4"
+				className="sticky top-0 z-40 flex h-(--plan-bar-height) items-center justify-center gap-3 bg-foreground pr-12 pl-3 text-background sm:gap-4 sm:px-14"
 			>
 				<p className="min-w-0 truncate text-[13px] font-medium sm:text-sm">
 					Pick a plan to start sending
@@ -30,6 +30,7 @@ export default function BannerPlan({ account, plans }) {
 						<ArrowRight data-icon="inline-end" className="transition-transform duration-150 group-hover/button:translate-x-0.5" />
 					</Link>
 				</Button>
+				<ButtonClosePlanBar />
 			</div>
 		</ShellBannerPlan>
 	);

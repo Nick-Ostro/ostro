@@ -92,3 +92,11 @@ export async function dismissInboxCheck(newsletterId) {
 	revalidatePath("/", "layout");
 	return { ok: true };
 }
+
+// The bar across the top asking an account without a plan to pick one, closed for good on every device. Billing and
+// the paywall still show the plans.
+export async function dismissPlanBar() {
+	const { account } = await requireAccount();
+	await Account.updateOne({ _id: account._id, "dismissedNudges.planBar": null }, { $set: { "dismissedNudges.planBar": new Date() } });
+	return { ok: true };
+}

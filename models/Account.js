@@ -152,6 +152,11 @@ const accountSchema = new mongoose.Schema(
 			checklistDismissedAt: { type: Date },
 			checklistFinishedAt: { type: Date },
 		},
+		// The dashboard's bars and cards its owner closed for good: planBar, BannerPlan's prompt to pick a plan. The paywall
+		// still says how to send when they try to.
+		dismissedNudges: {
+			planBar: { type: Date },
+		},
 		// The changelog entries, by id, its owner closed the dashboard's what's new card on: Ostro's WhatsNew
 		// site extension (components/SiteExtensions.jsx) only lists the others.
 		changelog: {
