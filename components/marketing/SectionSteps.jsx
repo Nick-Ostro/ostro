@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Plus } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const STEPS = [
@@ -80,7 +80,7 @@ export default function SectionSteps() {
 	return (
 		<section id="how-it-works" className="scroll-mt-24 py-20 sm:py-24">
 			<div className="max-w-2xl">
-				<h2 className="text-3xl font-semibold tracking-tight text-balance">How Ostro Email works</h2>
+				<h2 className="text-3xl font-semibold tracking-tight text-balance">How it works</h2>
 				<p className="mt-4 text-[17px] leading-8 text-pretty text-muted-foreground">
 					From your first contact to your hundredth issue, in eight steps.
 				</p>
@@ -119,7 +119,7 @@ export default function SectionSteps() {
 											isActive ? "border-foreground bg-foreground text-background" : "border-border text-muted-foreground group-hover:border-foreground/40"
 										)}
 									>
-										{isActive ? <span className="size-1.5 rounded-full bg-background" /> : <Plus className="size-3.5" />}
+										<ChevronDown className={cn("size-3.5 transition-transform duration-300 motion-reduce:transition-none", isActive && "rotate-180")} />
 									</span>
 								</button>
 							</li>
