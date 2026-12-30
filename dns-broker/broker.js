@@ -5,7 +5,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 // <slug>.SHARED_DOMAIN, tagged for that slug, and puts website hosts on the app's Vercel project.
 //
 // Environment: DNS_BROKER_SECRET, SHARED_DOMAIN, CLOUDFLARE_API_TOKEN (Edit zone DNS on SHARED_DOMAIN only),
-// CLOUDFLARE_ZONE_ID (optional: looked up by name), VERCEL_TOKEN, VERCEL_TEAM_ID, VERCEL_PROJECT_ID (the app's),
+// CLOUDFLARE_ZONE_ID (optional: looked up by name), APP_VERCEL_TOKEN, APP_TEAM_ID, APP_PROJECT_ID (the app's),
 // DAILY_RECORD_CAP (records created a day, 300 unless set), PROTECTED_HOSTS (never attached or detached).
 
 const MAX_SKEW_SECONDS = 300;
@@ -35,9 +35,9 @@ function readEnv(env) {
 		sharedDomain,
 		cloudflareToken: env.CLOUDFLARE_API_TOKEN,
 		zoneId: env.CLOUDFLARE_ZONE_ID,
-		vercelToken: env.VERCEL_TOKEN,
-		teamId: env.VERCEL_TEAM_ID,
-		projectId: env.VERCEL_PROJECT_ID,
+		vercelToken: env.APP_VERCEL_TOKEN,
+		teamId: env.APP_TEAM_ID,
+		projectId: env.APP_PROJECT_ID,
 		cap: Number(env.DAILY_RECORD_CAP) > 0 ? Number(env.DAILY_RECORD_CAP) : DEFAULT_CAP,
 		protectedHosts: new Set([...(protectedHosts.length ? protectedHosts : DEFAULT_PROTECTED), sharedDomain, `www.${sharedDomain}`]),
 	};

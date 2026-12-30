@@ -10,9 +10,9 @@ const ENV = {
 	SHARED_DOMAIN: "sendostro.example",
 	CLOUDFLARE_API_TOKEN: "cf-token",
 	CLOUDFLARE_ZONE_ID: "zone1",
-	VERCEL_TOKEN: "vercel-token",
-	VERCEL_TEAM_ID: "team_1",
-	VERCEL_PROJECT_ID: "prj_app",
+	APP_VERCEL_TOKEN: "vercel-token",
+	APP_TEAM_ID: "team_1",
+	APP_PROJECT_ID: "prj_app",
 	DAILY_RECORD_CAP: "6",
 };
 
@@ -84,7 +84,7 @@ test("only the app's signed, fresh requests are answered", async () => {
 	assert.equal((await call(body, { services, headers: sign(body, Date.now(), "wrong") })).status, 401, "another secret");
 	assert.equal((await call(body, { services, headers: sign(body, Date.now() - 10 * 60_000) })).status, 401, "10 minutes old");
 	assert.equal((await call(body, { services, headers: sign(`${body} `) })).status, 401, "a body changed after signing");
-	assert.equal((await call(body, { services, env: { ...ENV, VERCEL_TOKEN: "" } })).status, 503, "a helper without its tokens");
+	assert.equal((await call(body, { services, env: { ...ENV, APP_VERCEL_TOKEN: "" } })).status, 503, "a helper without its tokens");
 	assert.equal(services.calls.length, 0, "none of them reached Cloudflare or Vercel");
 });
 
