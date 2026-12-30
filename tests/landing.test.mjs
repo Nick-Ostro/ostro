@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import { after, before, test } from "node:test";
 import mongoose from "mongoose";
 import { createElement } from "react";
@@ -73,6 +74,12 @@ test("the landing page shows the plans as billing prices them, and every call to
 	assert.match(html, /data-smooth-scroll/, "its links glide");
 	assert.match(html, /id="how-it-works"/);
 	assert.equal((html.match(/>Step \d</g) ?? []).length, 8, "a card for each step");
+	const [, video, poster] = html.match(/<video src="([^"]+)" poster="([^"]+)"/);
+	for (const path of [video, poster]) assert.ok(existsSync(`public${path}`), path);
+	assert.match(html, /<video[^>]*preload="none"/, "nothing downloads before it's on screen");
+	assert.match(html, /aria-label="Play the video"/, "it can be stopped and started");
+	const { config } = await import("../proxy.js");
+	assert.doesNotMatch(video, new RegExp(`^${config.matcher[0]}$`), "served as a file, not sent to the app's host");
 	assert.match(html, /aria-roledescription="carousel"/);
 	assert.equal((html.match(/aria-label="Card \d"/g) ?? []).length, 5, "a dot for each card");
 	assert.match(html, /aria-label="Previous"[\s\S]*aria-label="Next"/);

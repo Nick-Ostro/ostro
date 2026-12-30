@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
+import VideoLoop from "@/components/marketing/VideoLoop";
 import { cn } from "@/lib/utils";
 
 const STEPS = [
@@ -9,7 +10,11 @@ const STEPS = [
 		title: "Make it yours",
 		text: "Pick your colours, fonts and logo once. Every email and every page matches.",
 		tags: ["Colours", "Fonts", "Logo"],
-		gradient: "linear-gradient(135deg, #12293D, #2E4A63 55%, #C4471F)",
+		video: {
+			src: "/marketing/make-it-yours.mp4",
+			poster: "/marketing/make-it-yours.jpg",
+			label: "A restaurant picks a theme for its newsletter, then changes its colour and heading font",
+		},
 	},
 	{
 		title: "Bring your contacts",
@@ -55,26 +60,60 @@ const STEPS = [
 	},
 ];
 
+const SCROLL_STILL_MS = 150;
+
 // How Ostro works, step by step: on large screens a list that stays in place on the left follows the cards scrolling by
 // on the right, and picking a step brings its card into view.
 export default function SectionSteps() {
 	const [active, setActive] = useState(0);
 	const cards = useRef([]);
+	// The step a click is scrolling to: the ones passed on the way there don't open.
+	const target = useRef(null);
 
 	useEffect(() => {
 		const observer = new IntersectionObserver(
 			(entries) => {
+				if (target.current !== null) return;
 				for (const entry of entries) if (entry.isIntersecting) setActive(Number(entry.target.dataset.step));
 			},
 			{ rootMargin: "-45% 0px -45% 0px" }
 		);
 		for (const card of cards.current) if (card) observer.observe(card);
-		return () => observer.disconnect();
+
+		// Not every browser has scrollend, so the scroll has arrived once it's been still for a moment. A visitor who
+		// scrolled away meanwhile gets the step they stopped at.
+		let timer;
+		function onScroll() {
+			if (target.current === null) return;
+			clearTimeout(timer);
+			timer = setTimeout(() => {
+				target.current = null;
+				const middle = window.innerHeight / 2;
+				const step = cards.current.findIndex((card) => {
+					const { top, bottom } = card.getBoundingClientRect();
+					return top <= middle && bottom >= middle;
+				});
+				if (step >= 0) setActive(step);
+			}, SCROLL_STILL_MS);
+		}
+		window.addEventListener("scroll", onScroll, { passive: true });
+		return () => {
+			observer.disconnect();
+			clearTimeout(timer);
+			window.removeEventListener("scroll", onScroll);
+		};
 	}, []);
 
 	function show(step) {
+		const card = cards.current[step];
+		if (!card) return;
+		setActive(step);
+		const { top, height } = card.getBoundingClientRect();
+		// Already in place, so no scroll will come to clear the target.
+		if (Math.abs(top + height / 2 - window.innerHeight / 2) < 2) return;
+		target.current = step;
 		const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-		cards.current[step]?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+		card.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
 	}
 
 	return (
@@ -128,35 +167,69 @@ export default function SectionSteps() {
 				</ol>
 
 				<div className="flex flex-col gap-6">
-					{STEPS.map(({ title, text, tags, gradient }, step) => (
+					{STEPS.map((item, step) => (
 						<article
-							key={title}
+							key={item.title}
 							ref={(card) => {
 								cards.current[step] = card;
 							}}
 							data-step={step}
-							className="relative flex aspect-[4/3] flex-col justify-end overflow-hidden rounded-2xl p-6 text-white shadow-border sm:p-8"
-							style={{ backgroundImage: gradient }}
 						>
-							<span className="absolute top-5 left-5 rounded-full bg-white px-2.5 py-1 text-xs font-medium text-[#0B1A28] sm:top-6 sm:left-6">
-								Step {step + 1}
-							</span>
-							<div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/55 to-transparent" />
-							<div className="relative">
-								<h3 className="text-2xl font-semibold tracking-tight">{title}</h3>
-								<p className="mt-1.5 max-w-md text-[15px] leading-6 text-pretty text-white/85 lg:hidden">{text}</p>
-								<ul className="mt-4 flex flex-wrap gap-2">
-									{tags.map((tag) => (
-										<li key={tag} className="rounded-full border border-white/30 bg-white/10 px-2.5 py-1 text-xs backdrop-blur-sm">
-											{tag}
-										</li>
-									))}
-								</ul>
-							</div>
+							{item.video ? <CardVideo {...item} step={step} /> : <CardGradient {...item} step={step} />}
 						</article>
 					))}
 				</div>
 			</div>
 		</section>
+	);
+}
+
+// The words go under the video, which fills its card.
+function CardVideo({ title, text, tags, video, step }) {
+	return (
+		<>
+			<VideoLoop {...video} className="aspect-[4/3] overflow-hidden rounded-2xl bg-[#0a0a0a] shadow-border" />
+			<div className="px-1 pt-4 pb-6">
+				<div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+					<span className="rounded-full bg-foreground px-2.5 py-1 text-xs font-medium text-background">Step {step + 1}</span>
+					<h3 className="mr-auto text-xl font-semibold tracking-tight">{title}</h3>
+					<Tags tags={tags} className="border-border text-muted-foreground" />
+				</div>
+				<p className="mt-2.5 max-w-md text-[15px] leading-6 text-pretty text-muted-foreground lg:hidden">{text}</p>
+			</div>
+		</>
+	);
+}
+
+function CardGradient({ title, text, tags, gradient, step }) {
+	return (
+		<div
+			className="relative flex aspect-[4/3] flex-col justify-end overflow-hidden rounded-2xl p-6 text-white shadow-border sm:p-8"
+			style={{ backgroundImage: gradient }}
+		>
+			<span className="absolute top-5 left-5 rounded-full bg-white px-2.5 py-1 text-xs font-medium text-[#0B1A28] sm:top-6 sm:left-6">
+				Step {step + 1}
+			</span>
+			<div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/55 to-transparent" />
+			<div className="relative">
+				<h3 className="text-2xl font-semibold tracking-tight">{title}</h3>
+				<p className="mt-1.5 max-w-md text-[15px] leading-6 text-pretty text-white/85 lg:hidden">{text}</p>
+				<div className="mt-4">
+					<Tags tags={tags} className="border-white/30 bg-white/10 backdrop-blur-sm" />
+				</div>
+			</div>
+		</div>
+	);
+}
+
+function Tags({ tags, className }) {
+	return (
+		<ul className="flex flex-wrap gap-2">
+			{tags.map((tag) => (
+				<li key={tag} className={cn("rounded-full border px-2.5 py-1 text-xs", className)}>
+					{tag}
+				</li>
+			))}
+		</ul>
 	);
 }
